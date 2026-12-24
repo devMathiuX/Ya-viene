@@ -1,0 +1,47 @@
+name: Página
+
+# Publica sitio/ en GitHub Pages. Se rehace después de compilar una versión, para poner sus enlaces de descarga.
+on:
+  push:
+    branches: [main]
+    paths: [sitio/**, scripts/pagina.ts, .github/workflows/pagina.yml]
+  workflow_run:
+    workflows: [Compilar]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pagina
+
+jobs:
+  publicar:
+    # Con el plan gratuito, Pages solo funciona en un repositorio público.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Armar la página
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 404 quiere decir que todavía no hay versiones. Otro error no tiene que borrar las descargas.
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json" 2> "$RUNNER_TEMP/error.txt"; then
+            grep -q "HTTP 404" "$RUNNER_TEMP/error.txt" || { cat "$RUNNER_TEMP/error.txt"; exit 1; }
+            rm "$RUNNER_TEMP/release.json"
+          fi
+          node scripts/pagina.ts _site "$RUNNER_TEMP/release.json"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+      - id: pages
+        uses: actions/deploy-pages@v5
