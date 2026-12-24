@@ -12,3 +12,4 @@ dist/
 expo-env.d.ts
 /apps/mobile/ios/
 /apps/mobile/android/
+/_site/
