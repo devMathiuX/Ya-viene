@@ -3,11 +3,15 @@ import { Barlow_600SemiBold } from "@expo-google-fonts/barlow/600SemiBold";
 import { Barlow_700Bold } from "@expo-google-fonts/barlow/700Bold";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { View } from "react-native";
 import { queryClient, watchConnection } from "../data/connection";
 import { useStaticSync } from "../data/static";
+import { useReduceMotion } from "../ui/motion";
+import { Button } from "../ui/parts";
+import { StateMessage } from "../ui/state";
 import { BRAND, FONT, ON_BRAND, useColors, useIsDark } from "../ui/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -27,7 +31,20 @@ export default function RootLayout() {
   );
 }
 
+/** Un error inesperado en una pantalla no deja la app en blanco. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const colors = useColors();
+  return (
+    <View style={{ flex: 1, justifyContent: "center", padding: 24, backgroundColor: colors.background }}>
+      <StateMessage icon="alert" route="cut" title="Algo falló" action={<Button label="Reintentar" onPress={() => void retry()} />}>
+        Es un error de la app. Tus favoritos siguen guardados.
+      </StateMessage>
+    </View>
+  );
+}
+
 function Screens() {
+  const reduceMotion = useReduceMotion();
   const colors = useColors();
   const isDark = useIsDark();
   useStaticSync();
@@ -36,7 +53,7 @@ function Screens() {
     <ThemeProvider value={{ ...base, colors: { ...base.colors, primary: isDark ? BRAND : colors.text, background: colors.background, card: colors.background, text: colors.text, border: colors.border } }}>
       {/* Siempre queda sobre el cartel amarillo. */}
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerTitleStyle: { fontFamily: FONT.semibold, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", headerTintColor: ON_BRAND, headerStyle: { backgroundColor: BRAND } }}>
+      <Stack screenOptions={{ animation: reduceMotion ? "fade" : "default", headerTitleStyle: { fontFamily: FONT.semibold, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", headerTintColor: ON_BRAND, headerStyle: { backgroundColor: BRAND } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="stop/[id]" options={{ title: "Parada" }} />
         <Stack.Screen name="line/[line]" options={{ title: "Línea" }} />

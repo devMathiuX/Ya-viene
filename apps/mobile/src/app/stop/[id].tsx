@@ -5,15 +5,16 @@ import { useBoard, useNow } from "../../data/arrivals";
 import { useConnection } from "../../data/connection";
 import { toggle, useFavorites } from "../../data/favorites";
 import { scheduleOf, useStaticData } from "../../data/static";
-import { groupArrivals, isExpired, onlyLines } from "../../lib/board";
+import { groupArrivals, onlyLines } from "../../lib/board";
 import { isFavorite } from "../../lib/favorites";
-import { formatTime } from "../../lib/format";
+import { describeEmpty, formatTime } from "../../lib/format";
 import { directionThrough } from "../../lib/map-view";
 import { compareLines, findStop, linesAt } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
 import { Icon } from "../../ui/icon";
 import { ArrivalRow, Button, Card, Chip, Divider, StatusNotices } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
+import { LoadingRows, StateMessage } from "../../ui/state";
 import { Text } from "../../ui/text";
 import { ON_BRAND, TOUCH, useColors } from "../../ui/theme";
 
@@ -33,11 +34,10 @@ export default function StopScreen() {
   const lines = [...new Set([...(data ? linesAt(data.db, id) : []), ...(board?.arrivals.map(({ line }) => line) ?? [])])].sort(compareLines);
   const arrivals = board && onlyLines(board.arrivals, filter ? [filter] : undefined);
   const saved = isFavorite(favorites, id);
-  const schedule = scheduleOf(data, id);
-  const expired = board?.source === "phone" && schedule !== undefined && isExpired(schedule, now);
+  const empty = describeEmpty(board, scheduleOf(data, id), now, filter);
 
   if (data && !name && !board && !loading) {
-    return <Screen title="No está"><Stack.Screen options={{ title: `Parada ${id}` }} /><Text muted>No encontramos la parada {id}.</Text></Screen>;
+    return <Screen title={`Parada ${id}`}><Stack.Screen options={{ title: `Parada ${id}` }} /><Card><StateMessage icon="search" route="cut" title="No encontramos la parada" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`La parada ${id} no figura en los datos de la Intendencia.`}</StateMessage></Card></Screen>;
   }
   return (
     <Screen title={name ?? `Parada ${id}`} refreshControl={
@@ -71,33 +71,40 @@ export default function StopScreen() {
         />
       ) : null}
       {!arrivals && !data && !loading ? <FirstDownload /> : (
-        <Card>
-          {arrivals && groupArrivals(arrivals).map((group, i) => (
-            <View key={`${group.next.line}/${group.next.destination}`}>
-              {i > 0 ? <Divider /> : null}
-              <ArrivalRow group={group} now={board!.now} />
+        <>
+          {board ? (
+            <View style={styles.when}>
+              <Text kind="heading" accessibilityRole="header">Próximos</Text>
+              {board.updatedAt !== undefined || board.arrivals.length > 0 ? (
+                <Text kind="small" muted style={styles.updated}>
+                  {board.updatedAt !== undefined ? `Actualizado a las ${formatTime(board.updatedAt)}` : "Según el horario guardado"}
+                </Text>
+              ) : null}
             </View>
-          ))}
-          {arrivals?.length ? null : (
-            <Text muted style={styles.empty}>
-              {!arrivals ? (loading ? "Buscando arribos…" : "Sin datos por ahora.")
-                : expired ? "Los horarios guardados vencieron. Conectate para bajar los nuevos."
-                : board?.special ? "No hay ómnibus en vivo en camino."
-                : `No hay ómnibus${filter ? ` de la línea ${filter}` : ""} en las próximas 3 horas.`}
-            </Text>
-          )}
-        </Card>
+          ) : null}
+          <Card>
+            {arrivals && groupArrivals(arrivals).map((group, i) => (
+              <View key={`${group.next.line}/${group.next.destination}`}>
+                {i > 0 ? <Divider /> : null}
+                <ArrivalRow group={group} now={board!.now} />
+              </View>
+            ))}
+            {arrivals?.length ? null : !arrivals && loading ? <LoadingRows count={4} /> : (
+              <StateMessage
+                icon={empty.kind === "none" ? "sleep" : empty.kind === "expired" ? "clock" : connection === "offline" ? "offline" : "bus"} route="cut" title={empty.title}
+                action={filter && empty.kind === "none" ? <Button quiet label="Ver todas las líneas" onPress={() => setFilter(undefined)} /> : undefined}
+              >
+                {empty.detail}
+              </StateMessage>
+            )}
+          </Card>
+        </>
       )}
       {data && name ? (
         <Button
           quiet label="Ver en el mapa" icon={<Icon name="map" size={20} color={colors.text} />}
           onPress={() => router.dismissTo({ pathname: "/mapa", params: { stop: id, at: String(Date.now()), ...(filter ? { line: filter, to: directionThrough(data.db, filter, id)?.destination } : {}) } })}
         />
-      ) : null}
-      {board ? (
-        <Text kind="small" muted>
-          {board.updatedAt !== undefined ? `Actualizado a las ${formatTime(board.updatedAt)}` : "Calculado con el horario guardado"}
-        </Text>
       ) : null}
     </Screen>
   );
@@ -108,5 +115,6 @@ const styles = StyleSheet.create({
   /** Llega hasta los bordes de la pantalla: se nota que hay más. */
   strip: { marginHorizontal: -16, flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: 16 },
-  empty: { paddingVertical: 20 },
+  when: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 12, marginTop: 4 },
+  updated: { fontVariant: ["tabular-nums"] },
 });

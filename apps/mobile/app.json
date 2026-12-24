@@ -7,13 +7,52 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0F1B2D",
+    "icon": "./assets/brand/icon.png",
+    "ios": {
+      "icon": {
+        "light": "./assets/brand/icon.png",
+        "dark": "./assets/brand/icon-ios-dark.png",
+        "tinted": "./assets/brand/icon-ios-tinted.png"
+      },
+      "bundleIdentifier": "com.anonymous.yaviene"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/android-foreground.png",
+        "monochromeImage": "./assets/brand/android-monochrome.png",
+        "backgroundColor": "#0F1B2D"
+      },
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "package": "com.anonymous.yaviene"
+    },
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      ["expo-splash-screen", { "backgroundColor": "#0F1B2D" }],
-      ["expo-location", { "locationWhenInUsePermission": "Para mostrarte las paradas más cercanas. Tu ubicación no sale del teléfono." }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0F1B2D",
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Para mostrarte las paradas más cercanas. Tu ubicación no sale del teléfono."
+        }
+      ]
     ],
-    "web": { "output": "single" },
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "web": {
+      "output": "single",
+      "favicon": "./assets/brand/favicon.png"
+    },
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
   }
 }

@@ -1,9 +1,13 @@
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Linking, StyleSheet, View } from "react-native";
-import { Button, TypeTag } from "../../ui/parts";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Icon } from "../../ui/icon";
+import { Logo } from "../../ui/logo";
+import { Card, Divider, TypeTag, styles as shared } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
 import { Text } from "../../ui/text";
+import { useColors } from "../../ui/theme";
 
 const SOURCE_URL = "https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm";
 const OSM_URL = "https://www.openstreetmap.org/copyright";
@@ -12,24 +16,50 @@ export default function About() {
   const router = useRouter();
   return (
     <Screen tab title="Acerca de">
-      <Section title="No es una app oficial">
-        <Text>Ya Viene no tiene relación con la Intendencia de Montevideo ni con el STM. Es gratis, sin anuncios y sin registro.</Text>
-      </Section>
+      <Card>
+        <View style={styles.intro}>
+          <Logo size={64} />
+          <View style={shared.grow}>
+            <Text kind="heading">Ya Viene</Text>
+            <Text kind="small" muted>{`Versión ${Constants.expoConfig?.version ?? ""}`}</Text>
+          </View>
+        </View>
+        <Divider />
+        <View style={styles.block}>
+          <Text kind="strong" accessibilityRole="header">No es una app oficial</Text>
+          <Text>No tiene relación con la Intendencia de Montevideo ni con el STM. Es gratis, sin anuncios y sin registro.</Text>
+        </View>
+      </Card>
       <Section title="Qué ves en cada fila">
-        <TypeTag live />
-        <Text>Sale de la posición del ómnibus en la calle.</Text>
-        <TypeTag live={false} />
-        <Text>Es la hora teórica: el ómnibus puede pasar antes o después.</Text>
+        <View style={styles.block}>
+          <TypeTag live />
+          <Text>Sale de la posición del ómnibus en la calle.</Text>
+        </View>
+        <Divider />
+        <View style={styles.block}>
+          <TypeTag live={false} />
+          <Text>Es la hora teórica: el ómnibus puede pasar antes o después.</Text>
+        </View>
       </Section>
       <Section title="De dónde salen los datos">
-        <Text>De los datos abiertos y la API de Transporte Público de la Intendencia de Montevideo. Los horarios se publican con la Licencia de Datos Abiertos de Uruguay (DAG-UY).</Text>
-        <Button quiet label="Ver la fuente" onPress={() => void Linking.openURL(SOURCE_URL)} />
-        <Text>El mapa usa datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
-        <Button quiet label="Ver la licencia del mapa" onPress={() => void Linking.openURL(OSM_URL)} />
+        <View style={styles.block}>
+          <Text>De los datos abiertos y la API de Transporte Público de la Intendencia de Montevideo. Los horarios se publican con la Licencia de Datos Abiertos de Uruguay (DAG-UY).</Text>
+        </View>
+        <Divider />
+        <LinkRow label="Ver la fuente de los datos" onPress={() => void Linking.openURL(SOURCE_URL)} />
+        <Divider />
+        <View style={styles.block}>
+          <Text>El mapa usa datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
+        </View>
+        <Divider />
+        <LinkRow label="Ver la licencia del mapa" onPress={() => void Linking.openURL(OSM_URL)} />
       </Section>
       <Section title="Tu privacidad">
-        <Text>Tu ubicación no sale del teléfono y no guardamos quién sos ni qué parada mirás.</Text>
-        <Button quiet label="Leer la política" onPress={() => router.push("/privacidad")} />
+        <View style={styles.block}>
+          <Text>Tu ubicación no sale del teléfono y no guardamos quién sos ni qué parada mirás.</Text>
+        </View>
+        <Divider />
+        <LinkRow label="Leer la política de privacidad" onPress={() => router.push("/privacidad")} />
       </Section>
     </Screen>
   );
@@ -37,11 +67,26 @@ export default function About() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View style={styles.section}>
-      <Text kind="heading" accessibilityRole="header">{title}</Text>
-      {children}
-    </View>
+    <>
+      <Text kind="heading" accessibilityRole="header" style={styles.title}>{title}</Text>
+      <Card>{children}</Card>
+    </>
   );
 }
 
-const styles = StyleSheet.create({ section: { gap: 8, paddingBottom: 20 } });
+function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <Pressable accessibilityRole="link" onPress={onPress} style={({ pressed }) => [styles.link, pressed && shared.pressed]}>
+      <Text kind="strong" style={shared.grow}>{label}</Text>
+      <Icon name="next" size={20} color={colors.muted} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  intro: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 16, paddingHorizontal: 4 },
+  title: { marginTop: 12 },
+  block: { gap: 4, paddingVertical: 14, paddingHorizontal: 4 },
+  link: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 56, paddingVertical: 10, paddingHorizontal: 4 },
+});
