@@ -4,7 +4,6 @@ name: Compilar
 on:
   push:
     tags: ["v*"]
-    branches: [claude/project-thread-8pfy7c]
   workflow_dispatch:
 
 permissions:
