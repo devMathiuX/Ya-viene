@@ -19,6 +19,7 @@ export default function TabsLayout() {
       tabBarStyle: { height: 66 + bottom, backgroundColor: colors.surface, borderTopColor: colors.border }, tabBarLabelStyle: { fontFamily: FONT.semibold, fontSize: 13 }, tabBarIconStyle: { width: 60, height: 32 }, tabBarItemStyle: { paddingTop: 6 },
     }}>
       <Tabs.Screen name="index" options={{ title: "Inicio", tabBarIcon: icon("home") }} />
+      <Tabs.Screen name="mapa" options={{ title: "Mapa", tabBarIcon: icon("map") }} />
       <Tabs.Screen name="buscar" options={{ title: "Buscar", tabBarIcon: icon("search") }} />
       <Tabs.Screen name="acerca" options={{ title: "Acerca de", tabBarIcon: icon("info") }} />
     </Tabs>

@@ -2,7 +2,7 @@
 
 Cuántos minutos faltan para tu ómnibus en Montevideo. No es una app oficial.
 
-Estado: fase 2, app. Ver [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
+Estado: fase 3, mapa. Ver [docs/mapa.md](docs/mapa.md), [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
 
 ## Requisitos
 
@@ -24,6 +24,10 @@ Con Docker: `docker build -t ya-viene .` y `docker run -p 8080:8080 --env-file .
 3. Instalá Expo Go en el teléfono, conectalo a la misma red wifi que la computadora y escaneá el código QR. En iPhone se escanea con la cámara.
 
 Si el teléfono no llega al backend, permití Node.js en el Firewall de Windows para redes privadas. `npm run app:web` la abre en el navegador.
+
+## Cambiar el mapa
+
+El mapa de Montevideo (`apps/mobile/assets/map`) va dentro de la app. Después de tocar `apps/mobile/map`, corré `npm run map --workspace @ya-viene/mobile`. Cómo renovar los datos de las calles está en [docs/mapa.md](docs/mapa.md).
 
 ## Medir la fase 0
 

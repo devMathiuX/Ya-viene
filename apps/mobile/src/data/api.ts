@@ -1,4 +1,4 @@
-import type { StaticVersion, StopArrivals } from "@ya-viene/shared";
+import type { LineVehicles, StaticVersion, StopArrivals } from "@ya-viene/shared";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { createStore } from "./store";
@@ -47,6 +47,10 @@ async function request(path: string, timeout: number): Promise<string> {
 
 export async function getArrivals(stopId: string): Promise<StopArrivals> {
   return JSON.parse(await request(`/v1/stops/${encodeURIComponent(stopId)}/arrivals`, TIMEOUT_MS)) as StopArrivals;
+}
+
+export async function getVehicles(line: string): Promise<LineVehicles> {
+  return JSON.parse(await request(`/v1/lines/${encodeURIComponent(line)}/vehicles`, TIMEOUT_MS)) as LineVehicles;
 }
 
 export async function getStaticVersion(): Promise<StaticVersion> {

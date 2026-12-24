@@ -115,6 +115,11 @@ export function stopsOf(db: Db, variantId: string): Stop[] {
   );
 }
 
+/** El trazo del recorrido, codificado. */
+export function shapeOf(db: Db, variantId: string): string {
+  return db.getAllSync<{ shape: string }>("SELECT shape FROM variants WHERE id = ?", [variantId])[0]?.shape ?? "";
+}
+
 export function stopSchedule(db: Db, stopId: string): StopSchedule | undefined {
   const [meta] = db.getAllSync<{ days: string; special: string; generatedAt: number }>("SELECT * FROM meta", []);
   if (!meta || !findStop(db, stopId)) return undefined;

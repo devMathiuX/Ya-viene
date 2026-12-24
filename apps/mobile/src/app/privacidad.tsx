@@ -2,9 +2,9 @@ import { Screen } from "../ui/screen";
 import { Text } from "../ui/text";
 
 const SECTIONS = [
-  ["Ubicación", "Se usa solo en el teléfono, para ordenar las paradas cercanas. No se guarda ni se envía. Por eso esas paradas muestran el horario teórico hasta que tocás una."],
-  ["Qué se envía", "Cuando abrís una parada, y para actualizar tus favoritos, la app le pide a nuestro servidor los arribos de esas paradas. El pedido no lleva tu nombre, tu ubicación ni un identificador tuyo."],
-  ["Qué guarda el servidor", "No guarda tu dirección IP ni qué paradas pediste. Para frenar abusos cuenta los pedidos en memoria con una clave que no permite saber de quién son."],
+  ["Ubicación", "Se usa solo en el teléfono, para ordenar las paradas cercanas y mostrarte en el mapa. No se guarda ni se envía. Por eso esas paradas muestran el horario teórico hasta que tocás una."],
+  ["Qué se envía", "Cuando abrís una parada, y para actualizar tus favoritos, la app le pide a nuestro servidor los arribos de esas paradas. Cuando elegís una línea en el mapa, le pide dónde están sus ómnibus. El mapa viene dentro de la app: moverlo o acercarlo no envía nada. El pedido no lleva tu nombre, tu ubicación ni un identificador tuyo."],
+  ["Qué guarda el servidor", "No guarda tu dirección IP ni qué paradas o líneas pediste. Para frenar abusos cuenta los pedidos en memoria con una clave que no permite saber de quién son."],
   ["Qué queda en tu teléfono", "Tus favoritos, las paradas y los horarios. Se borran al desinstalar la app."],
   ["Lo que no hay", "Anuncios, compras, cuentas de usuario, rastreo ni venta de datos."],
 ] as const;

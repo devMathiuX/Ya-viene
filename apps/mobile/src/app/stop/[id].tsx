@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useBoard, useNow } from "../../data/arrivals";
@@ -8,6 +8,7 @@ import { scheduleOf, useStaticData } from "../../data/static";
 import { groupArrivals, isExpired, onlyLines } from "../../lib/board";
 import { isFavorite } from "../../lib/favorites";
 import { formatTime } from "../../lib/format";
+import { directionThrough } from "../../lib/map-view";
 import { compareLines, findStop, linesAt } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
 import { Icon } from "../../ui/icon";
@@ -19,6 +20,7 @@ import { ON_BRAND, TOUCH, useColors } from "../../ui/theme";
 export default function StopScreen() {
   const { id, line: initial } = useLocalSearchParams<{ id: string; line?: string }>();
   const colors = useColors();
+  const router = useRouter();
   const now = useNow();
   const data = useStaticData();
   const favorites = useFavorites();
@@ -86,6 +88,12 @@ export default function StopScreen() {
           )}
         </Card>
       )}
+      {data && name ? (
+        <Button
+          quiet label="Ver en el mapa" icon={<Icon name="map" size={20} color={colors.text} />}
+          onPress={() => router.dismissTo({ pathname: "/mapa", params: { stop: id, at: String(Date.now()), ...(filter ? { line: filter, to: directionThrough(data.db, filter, id)?.destination } : {}) } })}
+        />
+      ) : null}
       {board ? (
         <Text kind="small" muted>
           {board.updatedAt !== undefined ? `Actualizado a las ${formatTime(board.updatedAt)}` : "Calculado con el horario guardado"}
