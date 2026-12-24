@@ -1,5 +1,8 @@
 import { TRIP_FIELDS, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
 
+/** Versión del paquete que esta app entiende. */
+const FORMAT = 2;
+
 /** Lo que se usa de SQLite. Lo cumplen `expo-sqlite` en el teléfono y `node:sqlite` en las pruebas. */
 export interface Db {
   execAsync(sql: string): Promise<void>;
@@ -38,7 +41,7 @@ export interface Direction {
 export async function importPackage(db: Db, json: string): Promise<void> {
   await db.execAsync(`
     CREATE TABLE raw (json TEXT NOT NULL);
-    CREATE TABLE meta (days TEXT NOT NULL, special TEXT NOT NULL, generatedAt INTEGER NOT NULL);
+    CREATE TABLE meta (format INTEGER NOT NULL, days TEXT NOT NULL, special TEXT NOT NULL, generatedAt INTEGER NOT NULL);
     CREATE TABLE stops (idx INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, lng REAL NOT NULL, lat REAL NOT NULL);
     CREATE TABLE variants (idx INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, line TEXT NOT NULL, destination TEXT NOT NULL, shape TEXT NOT NULL, trips TEXT NOT NULL);
     CREATE TABLE calls (stop INTEGER NOT NULL, variant INTEGER NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (stop, variant, position)) WITHOUT ROWID;
@@ -46,10 +49,10 @@ export async function importPackage(db: Db, json: string): Promise<void> {
   `);
   await db.runAsync("INSERT INTO raw VALUES (?)", [json]);
   const [head] = db.getAllSync<{ format: number }>("SELECT json_extract(json, '$.format') AS format FROM raw", []);
-  if (head?.format !== 1) throw new Error("Formato de horarios desconocido");
+  if (head?.format !== FORMAT) throw new Error("Formato de horarios desconocido");
   await db.execAsync(`
     BEGIN;
-    INSERT INTO meta SELECT json_extract(json, '$.days'), json_extract(json, '$.special'), json_extract(json, '$.generatedAt') FROM raw;
+    INSERT INTO meta SELECT json_extract(json, '$.format'), json_extract(json, '$.days'), json_extract(json, '$.special'), json_extract(json, '$.generatedAt') FROM raw;
     INSERT INTO stops SELECT key, json_extract(value, '$.id'), json_extract(value, '$.name'), json_extract(value, '$.lng'), json_extract(value, '$.lat')
       FROM raw, json_each(raw.json, '$.stops');
     INSERT INTO variants SELECT key, json_extract(value, '$.id'), json_extract(value, '$.line'), json_extract(value, '$.destination'), json_extract(value, '$.shape'), json_extract(value, '$.trips')
@@ -62,6 +65,15 @@ export async function importPackage(db: Db, json: string): Promise<void> {
     CREATE INDEX calls_variant ON calls (variant, position);
     COMMIT;
   `);
+}
+
+/** Una base guardada por otra versión de la app puede tener otro formato, o ni siquiera la columna. */
+export function isCurrent(db: Db): boolean {
+  try {
+    return db.getAllSync<{ format: number }>("SELECT format FROM meta", [])[0]?.format === FORMAT;
+  } catch {
+    return false;
+  }
 }
 
 export function allStops(db: Db): Stop[] {
@@ -121,7 +133,7 @@ export function stopSchedule(db: Db, stopId: string): StopSchedule | undefined {
   return {
     calls,
     data: {
-      format: 1, source: "open-data", generatedAt: meta.generatedAt, stops: [], variants: [], profiles,
+      format: FORMAT, source: "open-data", generatedAt: meta.generatedAt, stops: [], variants: [], profiles,
       days: JSON.parse(meta.days) as StaticPackage["days"], special: JSON.parse(meta.special) as StaticPackage["special"],
     },
   };

@@ -15,7 +15,7 @@ export function memoryDb(): Db {
 
 /** Lunes 28/12/2026 hábil, y viernes 1/1/2027 sin horario publicado. */
 export const PACKAGE: StaticPackage = {
-  format: 1, source: "open-data", generatedAt: 1,
+  format: 2, source: "open-data", generatedAt: 1,
   stops: [
     { id: "3991", name: "Av Gral San Martin y Colorado", lng: -56.18, lat: -34.87 },
     { id: "103", name: "Av 8 de Octubre y Garibaldi", lng: -56.15, lat: -34.88 },
@@ -29,7 +29,7 @@ export const PACKAGE: StaticPackage = {
   ],
   profiles: [[120, 180], [600], [240]],
   days: { "20261228": [0], "20270101": [0] },
-  special: { "20270101": 0 },
+  special: { "20270101": [4 * 3600, 30 * 3600] },
 };
 
 export async function loadedDb(data: StaticPackage = PACKAGE): Promise<Db> {
