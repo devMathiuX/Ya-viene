@@ -1,3 +1,5 @@
+import { download } from "./download.ts";
+
 /**
  * Horarios de las vísperas y los feriados. No están en los datos abiertos, pero la Intendencia los muestra en
  * https://montevideo.gub.uy/app/stm/horarios/ línea por línea: de dónde sale cada viaje, a dónde va y a qué hora.
@@ -10,8 +12,6 @@ const SPECIAL_TYPES = Array.from({ length: 57 }, (_, i) => i + 4);
 /** Líneas que circulan todos los días. Alcanza con que una tenga el horario especial para encontrarlo. */
 const PROBE_LINES = ["103", "158"];
 const PARALLEL = 6;
-const ATTEMPTS = 4;
-const RETRY_MS = 3_000;
 const WORKDAY_START_MIN = 4 * 60;
 /** Los últimos ómnibus de la noche salen hasta esta hora. */
 const NIGHT_END_MIN = 4 * 60 + 30;
@@ -46,19 +46,10 @@ export interface KnownTrip<V> {
 }
 
 /** `isSpecial` dice qué fechas interesan. Sin ninguna publicada, los mapas quedan vacíos. */
-export async function downloadPublished(lines: string[], isSpecial: (date: string) => boolean, fetcher: typeof fetch = fetch, retryMs = RETRY_MS): Promise<PublishedSchedules> {
+export async function downloadPublished(lines: string[], isSpecial: (date: string) => boolean, fetcher: typeof fetch = fetch, retryMs?: number): Promise<PublishedSchedules> {
   const page = async (type: number, line: string) => {
-    // Son cientos de páginas y el sitio a veces no contesta: una falla suelta no puede perder todo.
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const response = await fetcher(`${PAGE_URL}?tipoDia=${type}&linea=${encodeURIComponent(line)}`, { signal: AbortSignal.timeout(40_000) });
-        if (!response.ok) throw new Error(`Horarios especiales: HTTP ${response.status}`);
-        return parsePage(await response.text(), line);
-      } catch (error) {
-        if (attempt === ATTEMPTS) throw error instanceof Error && error.cause instanceof Error ? error.cause : error;
-        await new Promise((resolve) => setTimeout(resolve, attempt * retryMs));
-      }
-    }
+    const url = `${PAGE_URL}?tipoDia=${type}&linea=${encodeURIComponent(line)}`;
+    return parsePage(await download(fetcher, url, 40_000, (response) => response.text(), retryMs), line);
   };
   const types = new Map<number, string>();
   await inParallel(SPECIAL_TYPES.flatMap((type) => PROBE_LINES.map((line) => ({ type, line }))), async ({ type, line }) => {
