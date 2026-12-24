@@ -1,0 +1,134 @@
+name: Compilar
+
+# Una etiqueta v1.2.3 publica el APK y el IPA en Releases. A mano, los deja como archivos de prueba.
+on:
+  push:
+    tags: ["v*"]
+    branches: [claude/project-thread-8pfy7c]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-${{ github.ref }}
+
+env:
+  # Dirección pública del backend. No es un secreto: queda dentro de la app.
+  EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+  EXPO_NO_TELEMETRY: "1"
+  NODE_ENV: production
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        env:
+          FIRMA: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CLAVE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::La etiqueta tiene que ser como v1.2.3"; exit 1; }
+            [[ "$EXPO_PUBLIC_API_URL" == https://* ]] || { echo "::error::Falta la variable API_URL, con https. Ver docs/publicar.md"; exit 1; }
+            [ -n "$FIRMA" ] && [ -n "$CLAVE" ] || { echo "::error::Faltan los secretos de la firma de Android. Ver docs/publicar.md"; exit 1; }
+          else
+            version="$(jq -r .expo.version apps/mobile/app.json)"
+            [ -n "$EXPO_PUBLIC_API_URL" ] || echo "::warning::Sin la variable API_URL, la app de prueba no se puede conectar al servidor"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.preparar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci --include=dev
+      - name: Poner la versión
+        run: npm run app:version -- "$VERSION" "$GITHUB_RUN_NUMBER"
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+        working-directory: apps/mobile/android
+      - name: Firmar
+        env:
+          FIRMA: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          CLAVE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir salida
+          apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          if [ -n "$FIRMA" ]; then
+            base64 -d <<< "$FIRMA" > "$RUNNER_TEMP/firma.p12"
+            "$signer" sign --ks "$RUNNER_TEMP/firma.p12" --ks-type PKCS12 --ks-pass env:CLAVE --out "salida/ya-viene-$VERSION.apk" "$apk"
+            rm "$RUNNER_TEMP/firma.p12"
+          else
+            echo "::warning::APK de prueba, con la firma pública de desarrollo. No lo distribuyas"
+            cp "$apk" "salida/ya-viene-$VERSION-prueba.apk"
+          fi
+          "$signer" verify --print-certs salida/*.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: salida/*.apk, if-no-files-found: error, retention-days: 7 }
+
+  ios:
+    needs: preparar
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.preparar.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --include=dev
+      - name: Poner la versión
+        run: npm run app:version -- "$VERSION" "$GITHUB_RUN_NUMBER"
+      - run: npx expo prebuild --platform ios --no-install
+        working-directory: apps/mobile
+      - run: pod install
+        working-directory: apps/mobile/ios
+      - name: Compilar sin firma
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace YaViene.xcworkspace -scheme YaViene -configuration Release -sdk iphoneos \
+            -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+            > "$RUNNER_TEMP/xcode.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/xcode.log" | head -40; tail -40 "$RUNNER_TEMP/xcode.log"; exit 1; }
+      - name: Armar el IPA
+        run: |
+          mkdir -p salida Payload
+          cp -R apps/mobile/ios/build/Build/Products/Release-iphoneos/YaViene.app Payload/
+          test -s Payload/YaViene.app/main.jsbundle
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :CFBundleIdentifier" Payload/YaViene.app/Info.plist
+          zip -qry "salida/ya-viene-$VERSION.ipa" Payload
+          ls -lh salida
+      - uses: actions/upload-artifact@v7
+        with: { name: ipa, path: salida/*.ipa, if-no-files-found: error, retention-days: 7 }
+
+  publicar:
+    if: github.ref_type == 'tag'
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: salida, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GUIA: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/docs/instalar.md
+        run: >
+          gh release create "$GITHUB_REF_NAME" salida/*.apk salida/*.ipa --repo "$GITHUB_REPOSITORY"
+          --title "Ya Viene ${GITHUB_REF_NAME#v}"
+          --notes "Android: bajá el archivo .apk. iPhone: el .ipa. [Cómo instalarla]($GUIA)."

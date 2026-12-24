@@ -19,7 +19,8 @@
     "fase0:analizar": "node apps/api/src/fase0/analizar.ts",
     "carga": "node apps/api/src/sim/carga.ts",
     "app": "npm start --workspace @ya-viene/mobile",
-    "app:web": "npm run web --workspace @ya-viene/mobile"
+    "app:web": "npm run web --workspace @ya-viene/mobile",
+    "app:version": "node scripts/version.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -50,7 +50,10 @@ export async function createApp(config: Config, options: { clock?: Clock; log?: 
   await server.register(rateLimit, {
     max: config.requestsPerMinute,
     timeWindow: 60_000,
-    keyGenerator: (request) => createHmac("sha256", salt).update(request.ip).digest("base64"),
+    keyGenerator: (request) => {
+      const header = config.clientIpHeader && request.headers[config.clientIpHeader];
+      return createHmac("sha256", salt).update(typeof header === "string" && header ? header : request.ip).digest("base64");
+    },
     errorResponseBuilder: () => Object.assign(new Error("Demasiados pedidos. Probá en un minuto."), { statusCode: 429 }),
   });
   server.setErrorHandler((error: { statusCode?: number; message: string }, _request, reply) => {

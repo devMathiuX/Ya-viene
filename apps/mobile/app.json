@@ -14,7 +14,7 @@
         "dark": "./assets/brand/icon-ios-dark.png",
         "tinted": "./assets/brand/icon-ios-tinted.png"
       },
-      "bundleIdentifier": "com.anonymous.yaviene"
+      "bundleIdentifier": "uy.yaviene.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -26,7 +26,13 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ],
-      "package": "com.anonymous.yaviene"
+      "package": "uy.yaviene.app",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -42,7 +48,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Para mostrarte las paradas más cercanas. Tu ubicación no sale del teléfono."
+          "locationWhenInUsePermission": "Para mostrarte las paradas más cercanas. Tu ubicación no sale del teléfono.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
         }
       ]
     ],

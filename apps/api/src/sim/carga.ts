@@ -34,7 +34,7 @@ if (values.rol === "sim") {
 } else if (values.rol === "api") {
   const app = await createApp({
     port: 0, host: "127.0.0.1", dataDir, credentials: { clientId: "sim", clientSecret: "sim" },
-    apiBase: values.api, tokenUrl: `${values.api}/token`, requestsPerMinute: 300, trustProxy: "127.0.0.1",
+    apiBase: values.api, tokenUrl: `${values.api}/token`, requestsPerMinute: 300, trustProxy: "127.0.0.1", clientIpHeader: "",
   }, { clock, log: console.log });
   // Sin renovación de horarios: el reloj adelantado la dispararía.
   app.store.load();
