@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { formatTime } from "../lib/format";
-import { BADGES, describeJourney, describeTransfers, formatDuration, isTiny, lineOf, linesText, stepsOf, walkMinutes, type Step } from "../lib/journey";
+import { BADGES, describeJourney, describeTransfers, durationOf, isTiny, lineOf, linesText, stepsOf, walkMinutes, type Step } from "../lib/journey";
 import type { Badge, Journey, Network } from "../lib/planner";
 import { Icon } from "./icon";
 import { Card, Divider, LineBadge, styles as shared } from "./parts";
@@ -32,7 +32,7 @@ export function JourneyCard({ network, journey, badges, destination, open, onTog
           </View>
         ) : null}
         <View style={styles.head}>
-          <Text kind="heading" style={styles.numbers}>{formatDuration(journey.arriveAt - journey.leaveAt)}</Text>
+          <Text kind="heading" style={styles.numbers}>{durationOf(journey)}</Text>
           <Text kind="strong" style={styles.numbers}>{formatTime(journey.leaveAt)} a {formatTime(journey.arriveAt)}</Text>
         </View>
         <Chain network={network} journey={journey} />
@@ -59,16 +59,16 @@ function Chain({ network, journey }: { network: Network; journey: Journey }) {
   const colors = useColors();
   const legs = journey.legs.filter((leg) => leg.kind === "ride" || !isTiny(leg));
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, styles.chain]}>
       {legs.map((leg, i) => (
         <View key={i} style={styles.link}>
-          {i > 0 ? <Icon name="next" size={14} color={colors.muted} /> : null}
           {leg.kind === "ride" ? <LineBadge line={lineOf(network, leg)} /> : (
             <View style={styles.walk}>
               <Icon name="walk" size={22} color={colors.muted} />
               <Text kind="small" muted style={styles.numbers}>{walkMinutes(leg)} min</Text>
             </View>
           )}
+          {i < legs.length - 1 ? <Icon name="next" size={14} color={colors.muted} /> : null}
         </View>
       ))}
     </View>
@@ -114,10 +114,11 @@ function StepRow({ step, network, first, last }: { step: Step; network: Network;
 const styles = StyleSheet.create({
   summary: { gap: 10, paddingVertical: 14, paddingHorizontal: 2 },
   wrap: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  chain: { columnGap: 4 },
   badge: { borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 12 },
   numbers: { fontVariant: ["tabular-nums"] },
-  link: { flexDirection: "row", alignItems: "center", gap: 8 },
+  link: { flexDirection: "row", alignItems: "center", gap: 4 },
   walk: { flexDirection: "row", alignItems: "center", gap: 2 },
   foot: { flexDirection: "row", alignItems: "center", gap: 6 },
   steps: { paddingTop: 14, paddingBottom: 6 },

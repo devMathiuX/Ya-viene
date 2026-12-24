@@ -13,9 +13,14 @@ export function formatDuration(ms: number): string {
   return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ""}`;
 }
 
+/** Se cuenta entre las horas que se muestran, sin segundos: si no, de 15:31 a 15:58 podría decir 26 minutos. */
+export function durationOf({ leaveAt, arriveAt }: Journey): string {
+  return formatDuration((Math.floor(arriveAt / 60_000) - Math.floor(leaveAt / 60_000)) * 60_000);
+}
+
 /** Minutos caminando, para los tramos: nunca cero. */
 export function walkMinutes({ leaveAt, arriveAt }: WalkLeg): number {
-  return Math.max(1, Math.round((arriveAt - leaveAt) / 60_000));
+  return Math.max(1, Math.floor(arriveAt / 60_000) - Math.floor(leaveAt / 60_000));
 }
 
 export function isTiny(leg: WalkLeg): boolean {
@@ -41,7 +46,7 @@ export function describeJourney(network: Network, journey: Journey, badges: Badg
   const lines = journey.legs.flatMap((leg) => (leg.kind === "ride" ? [`línea ${lineOf(network, leg)}`] : []));
   return [
     ...badges.map((badge) => BADGES[badge]),
-    `${formatDuration(journey.arriveAt - journey.leaveAt)}, salís a las ${formatTime(journey.leaveAt)} y llegás a las ${formatTime(journey.arriveAt)}`,
+    `${durationOf(journey)}, salís a las ${formatTime(journey.leaveAt)} y llegás a las ${formatTime(journey.arriveAt)}`,
     lines.length ? lines.join(" y después ") : "Caminando",
     ...(journey.rides > 1 ? [describeTransfers(journey.rides)] : []),
     `${formatDistance(journey.walkMeters)} a pie`,
