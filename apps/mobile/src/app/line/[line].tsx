@@ -1,0 +1,47 @@
+import { Stack, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useStaticData } from "../../data/static";
+import { directionsOf, stopsOf } from "../../lib/static-db";
+import { FirstDownload } from "../../ui/download";
+import { Chip } from "../../ui/parts";
+import { Screen } from "../../ui/screen";
+import { StopLink } from "../../ui/stop-link";
+import { Text } from "../../ui/text";
+
+/** Una línea puede tener 15 destinos: al principio van los que tienen más viajes. */
+const MAIN_DIRECTIONS = 4;
+
+/** Recorrido de una línea, para encontrar la parada. */
+export default function Line() {
+  const { line } = useLocalSearchParams<{ line: string }>();
+  const data = useStaticData();
+  const directions = data ? directionsOf(data.db, line) : [];
+  const [chosen, setChosen] = useState<string>();
+  const [showAll, setShowAll] = useState(false);
+  const direction = directions.find(({ destination }) => destination === chosen) ?? directions[0];
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: `Línea ${line}` }} />
+      {!data ? <FirstDownload /> : !direction ? <Text muted>No encontramos la línea {line}.</Text> : (
+        <>
+          <Text kind="heading" accessibilityRole="header">¿Hacia dónde vas?</Text>
+          <View style={styles.chips}>
+            {(showAll ? directions : directions.slice(0, MAIN_DIRECTIONS)).map(({ destination }) => (
+              <Chip key={destination} label={destination} selected={destination === direction.destination} onPress={() => setChosen(destination)} />
+            ))}
+            {!showAll && directions.length > MAIN_DIRECTIONS ? <Chip label="Más destinos" selected={false} onPress={() => setShowAll(true)} /> : null}
+          </View>
+          <Text kind="heading" accessibilityRole="header">Elegí una parada</Text>
+          <View>
+            {stopsOf(data.db, direction.variantId).map((stop, i) => (
+              <StopLink key={`${i}/${stop.id}`} id={stop.id} name={stop.name} detail={`Parada ${stop.id}`} line={line} />
+            ))}
+          </View>
+        </>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({ chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 } });
