@@ -141,7 +141,7 @@ function untilNextRefresh(now: number): number {
 
 function parse(gzip: Buffer): StaticPackage {
   const data = JSON.parse(gunzipSync(gzip).toString("utf8")) as StaticPackage;
-  if (data.format !== 1) throw new Error("Formato de horario desconocido");
+  if (data.format !== 2) throw new Error("formato de otra versión");
   return data;
 }
 

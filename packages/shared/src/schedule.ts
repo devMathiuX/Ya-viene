@@ -2,7 +2,7 @@ import { DAY_MS, dayStart, localDate } from "./calendar.ts";
 
 /** Paradas, recorridos y horarios. El servidor lo calcula y la app lo guarda para funcionar sin conexión. */
 export interface StaticPackage {
-  format: 1;
+  format: 2;
   source: "gtfs" | "open-data";
   generatedAt: number;
   stops: { id: string; name: string; lng: number; lat: number }[];
@@ -11,8 +11,11 @@ export interface StaticPackage {
   profiles: number[][];
   /** Servicios que corren cada fecha (AAAAMMDD). Una fecha ausente no tiene dato. */
   days: Record<string, number[]>;
-  /** Fechas con horario especial no publicado: segundo del día desde el que no hay horario teórico confiable. */
-  special: Record<string, number>;
+  /**
+   * Fechas con horario especial no publicado: entre esos dos segundos del día (el final no incluido) no hay
+   * horario teórico confiable.
+   */
+  special: Record<string, [from: number, to: number]>;
 }
 
 export interface StaticVariant {
@@ -46,12 +49,12 @@ export function scheduledPasses(data: StaticPackage, variant: StaticVariant, sto
     const date = localDate(day);
     const services = data.days[date];
     if (!services) continue;
-    const cutoff = data.special[date] ?? Infinity;
+    const [specialFrom, specialTo] = data.special[date] ?? [0, 0];
     const { trips } = variant;
     for (let i = 0; i < trips.length; i += TRIP_FIELDS) {
       const start = trips[i + 1]!;
       const first = trips[i + 2]!;
-      if (stop < first || start >= cutoff || !services.includes(trips[i]!)) continue;
+      if (stop < first || (start >= specialFrom && start < specialTo) || !services.includes(trips[i]!)) continue;
       // Un viaje no dura más de 6 horas: evita sumar el perfil de los que quedan lejos.
       if (day + start * 1000 > to || day + (start + 6 * 3600) * 1000 < from) continue;
       const profile = data.profiles[trips[i + 3]!]!;
@@ -67,7 +70,10 @@ export function scheduledPasses(data: StaticPackage, variant: StaticVariant, sto
 
 /** ¿Rige un horario especial en ese momento? */
 export function hasSpecialSchedule(data: StaticPackage, at: number): boolean {
-  return data.special[localDate(at)] !== undefined;
+  const date = localDate(at);
+  const seconds = (at - dayStart(date)) / 1000;
+  const [from, to] = data.special[date] ?? [0, 0];
+  return seconds >= from && seconds < to;
 }
 
 export function encodePolyline(points: readonly (readonly [number, number])[]): string {

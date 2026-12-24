@@ -1,12 +1,14 @@
-import { encodePolyline, localDate, dayStart, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
+import { DAY_MS, encodePolyline, localDate, dayStart, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
 import { distanceM, type LngLat } from "../arrivals/path.ts";
 
 /**
- * Feriados no laborables, con servicio especial o sin servicio, y vísperas con últimas salidas a la tarde.
- * El valor es el segundo del día desde el que el horario común deja de valer. En las fiestas pasadas
- * las salidas empezaron a bajar a las 18, según la prensa.
+ * Feriados no laborables y vísperas de las fiestas. Tienen un horario especial que ninguna fuente publica.
+ * El 24/12/2026, un tercio de las salidas reales entre las 4 y las 5 no figuraba en el horario de día hábil.
  */
-const SPECIAL_DAYS: Record<string, number> = { "0101": 0, "0501": 0, "0718": 0, "0825": 0, "1225": 0, "1224": 18 * 3600, "1231": 18 * 3600 };
+const SPECIAL_DAYS = new Set(["0101", "0501", "0718", "0825", "1224", "1225", "1231"]);
+/** El día de trabajo del STM va de las 4 a las 4: la madrugada siguiente sigue el mismo horario especial. */
+const WORKDAY_START_S = 4 * 3600;
+const DAY_END_S = 30 * 3600;
 
 export interface BuildResult {
   data: StaticPackage;
@@ -57,14 +59,16 @@ export class PackageBuilder {
    */
   finish(source: StaticPackage["source"], now: number, runs: (date: string) => number[] | undefined, knows: (date: string) => boolean): StaticPackage {
     const days: Record<string, number[]> = {};
-    const special: Record<string, number> = {};
+    const special: StaticPackage["special"] = {};
+    const isSpecial = (date: string) => SPECIAL_DAYS.has(date.slice(4)) && !knows(date);
     for (const date of coveredDates(now)) {
       const services = runs(date);
       if (services) days[date] = services;
-      const cutoff = SPECIAL_DAYS[date.slice(4)];
-      if (cutoff !== undefined && !knows(date)) special[date] = cutoff;
+      const today = isSpecial(date);
+      const yesterday = isSpecial(localDate(dayStart(date) - DAY_MS));
+      if (today || yesterday) special[date] = [yesterday ? 0 : WORKDAY_START_S, today ? DAY_END_S : WORKDAY_START_S];
     }
-    return { format: 1, source, generatedAt: now, stops: this.#stopList, variants: this.#variants, profiles: this.#profileList, days, special };
+    return { format: 2, source, generatedAt: now, stops: this.#stopList, variants: this.#variants, profiles: this.#profileList, days, special };
   }
 
   #stop({ id, name, point }: { id: string; name: string; point: LngLat }): number {
@@ -83,7 +87,7 @@ function coveredDates(now: number): string[] {
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(4, 6));
   const dates: string[] = [];
-  for (let day = Date.UTC(year, month - 1, 0, 12); day < Date.UTC(year, month + 1, 1); day += 86_400_000) dates.push(localDate(day));
+  for (let day = Date.UTC(year, month - 1, 0, 12); day < Date.UTC(year, month + 1, 1); day += DAY_MS) dates.push(localDate(day));
   return dates;
 }
 
