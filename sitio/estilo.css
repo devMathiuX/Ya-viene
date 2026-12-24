@@ -71,9 +71,11 @@ h1 { font-size: clamp(3.25rem, 1.2rem + 8.2vw, 6rem); font-weight: 700; line-hei
 .cartel .telefono { margin-bottom: -150px; }
 
 /* El recorrido: cada sección es una parada y el ómnibus acompaña la lectura. */
-.recorrido { position: relative; padding-left: calc(var(--riel) + 32px); }
-.linea { position: absolute; inset: 0 auto 0 0; width: var(--riel); }
-.linea::before { content: ""; position: absolute; left: calc(50% - 6px); top: 119px; bottom: 0; width: 12px; background: var(--marca); border-inline: 2px solid var(--sobre-marca); }
+.paradas { padding-left: calc(var(--riel) + 32px); }
+.recorrido { position: relative; }
+/* Baja hasta la parada de «Cómo se instala», que está fuera de .recorrido: ahí frena el ómnibus. */
+.linea { position: absolute; inset: 0 auto -149px calc(-32px - var(--riel)); width: var(--riel); }
+.linea::before { content: ""; position: absolute; left: calc(50% - 6px); top: 119px; bottom: 24px; width: 12px; background: var(--marca); border-inline: 2px solid var(--sobre-marca); }
 .union { position: absolute; top: 0; left: 0; width: 64px; height: 120px; stroke-linecap: butt; }
 .union .borde { stroke: var(--sobre-marca); stroke-width: 12; }
 .union .trazo { stroke: var(--marca); stroke-width: 8; }
@@ -81,7 +83,7 @@ h1 { font-size: clamp(3.25rem, 1.2rem + 8.2vw, 6rem); font-weight: 700; line-hei
 .bus svg { width: 26px; height: 26px; }
 
 section { position: relative; padding-top: 104px; }
-section:first-of-type { padding-top: 150px; max-width: 640px; }
+.recorrido > section:first-of-type { padding-top: 150px; max-width: 640px; }
 section > * + *, section > div > * + * { margin-top: 18px; }
 section > div > h3 { margin-top: 36px; }
 section > div > h3 + p { margin-top: 8px; }
@@ -93,8 +95,6 @@ h2::before { content: ""; position: absolute; left: calc(-32px - var(--riel) / 2
   .telefono img { border-color: var(--borde); }
 }
 #instalar { padding-bottom: 104px; }
-/* Terminal: la línea no sigue después de la última parada. */
-#instalar::before { content: ""; position: absolute; left: calc(-32px - var(--riel)); top: 124px; bottom: 0; width: var(--riel); background: var(--fondo); }
 
 .filas { margin-top: 32px !important; padding: 0 20px; list-style: none; border: 1px solid var(--borde); border-radius: 20px; background: var(--superficie); }
 .filas li { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 18px; max-width: none; padding-block: 18px; }
@@ -131,10 +131,11 @@ footer p:last-child a { display: inline-flex; align-items: center; min-height: 4
   .portada-texto { padding-block: 32px 48px; }
   .cartel .telefono { width: min(100%, 300px); margin: 0 auto 40px; }
   .cartel figcaption { color: var(--sobre-marca); }
-  .recorrido { width: calc(100% - 32px); padding-left: 48px; }
+  .paradas { width: calc(100% - 32px); padding-left: 48px; }
+  .linea { left: -48px; bottom: -118px; }
+  .linea::before { bottom: 20px; }
   .union { left: -16px; }
   h2::before { left: -47px; width: 30px; height: 30px; }
-  #instalar::before { left: -48px; top: 100px; }
   .bus { width: 40px; height: 40px; margin-left: -4px; }
   .bus svg { width: 22px; height: 22px; }
   section { padding-top: 80px; }
