@@ -14,6 +14,8 @@ Dos recorridos que se unen en una parada y forman una «y». Es un solo trazo, e
 | `android-foreground.png`, `android-monochrome.png` | Ícono adaptable y con el color del teléfono. El dibujo entra en la zona segura |
 | `splash.png` | Pantalla de arranque |
 
+`icon-ios-tinted.png` lleva el fondo negro a propósito. Es el que usa el iPhone con los íconos en blanco y negro o de un color, y Expo rellena de blanco lo transparente: sin fondo, el dibujo blanco no se ve.
+
 El mismo trazo está copiado en `src/ui/logo.tsx`. Si cambia uno, hay que cambiar los dos y volver a exportar los PNG.
 
 Expo Go muestra su propio ícono. El de Ya Viene se ve recién en una versión instalada.
