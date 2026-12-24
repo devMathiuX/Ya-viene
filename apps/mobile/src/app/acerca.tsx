@@ -2,13 +2,13 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
-import { FEATURES } from "../../lib/format";
-import { Icon } from "../../ui/icon";
-import { Logo } from "../../ui/logo";
-import { Card, Divider, Features, TypeTag, styles as shared } from "../../ui/parts";
-import { Screen } from "../../ui/screen";
-import { Text } from "../../ui/text";
-import { useColors } from "../../ui/theme";
+import { FEATURES } from "../lib/format";
+import { Icon } from "../ui/icon";
+import { Logo } from "../ui/logo";
+import { Card, Divider, Features, TypeTag, styles as shared } from "../ui/parts";
+import { Screen } from "../ui/screen";
+import { Text } from "../ui/text";
+import { useColors } from "../ui/theme";
 
 const SOURCE_URL = "https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm";
 const OSM_URL = "https://www.openstreetmap.org/copyright";
@@ -16,7 +16,7 @@ const OSM_URL = "https://www.openstreetmap.org/copyright";
 export default function About() {
   const router = useRouter();
   return (
-    <Screen tab title="Acerca de">
+    <Screen title="Acerca de">
       <Card>
         <View style={styles.intro}>
           <Logo size={64} />
@@ -56,7 +56,8 @@ export default function About() {
         <LinkRow label="Ver la fuente de los datos" onPress={() => void Linking.openURL(SOURCE_URL)} />
         <Divider />
         <View style={styles.block}>
-          <Text>El mapa usa datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
+          <Text>Las direcciones y los cruces son de la Intendencia de Montevideo, con la Licencia de Datos Abiertos – Uruguay, modificados.</Text>
+          <Text>El mapa y los lugares conocidos usan datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
         </View>
         <Divider />
         <LinkRow label="Ver la licencia del mapa" onPress={() => void Linking.openURL(OSM_URL)} />

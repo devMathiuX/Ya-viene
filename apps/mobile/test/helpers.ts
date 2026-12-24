@@ -6,10 +6,12 @@ import { importPackage } from "../src/lib/static-db.ts";
 /** SQLite de Node con la forma del de Expo. */
 export function memoryDb(): Db {
   const db = new DatabaseSync(":memory:");
+  const all = <T>(sql: string, params: (string | number)[]) => db.prepare(sql).all(...params).map((row) => ({ ...row })) as T[];
   return {
     execAsync: async (sql) => db.exec(sql),
     runAsync: async (sql, params) => db.prepare(sql).run(...params),
-    getAllSync: <T>(sql: string, params: (string | number)[]) => db.prepare(sql).all(...params).map((row) => ({ ...row })) as T[],
+    getAllSync: all,
+    getAllAsync: async (sql, params) => all(sql, params),
   };
 }
 

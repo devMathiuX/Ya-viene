@@ -51,12 +51,16 @@ function Screens() {
   const base = isDark ? DarkTheme : DefaultTheme;
   return (
     <ThemeProvider value={{ ...base, colors: { ...base.colors, primary: isDark ? BRAND : colors.text, background: colors.background, card: colors.background, text: colors.text, border: colors.border } }}>
-      {/* Siempre queda sobre el cartel amarillo. */}
+      {/* La hora y la batería van siempre sobre el cartel amarillo. En iPhone manda `statusBarStyle`: sin él, en modo oscuro quedan blancas. */}
       <StatusBar style="dark" />
-      <Stack screenOptions={{ animation: reduceMotion ? "fade" : "default", headerTitleStyle: { fontFamily: FONT.semibold, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", headerTintColor: ON_BRAND, headerStyle: { backgroundColor: BRAND } }}>
+      <Stack screenOptions={{ statusBarStyle: "dark", animation: reduceMotion ? "fade" : "default", headerTitleStyle: { fontFamily: FONT.semibold, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", headerTintColor: ON_BRAND, headerStyle: { backgroundColor: BRAND } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="stop/[id]" options={{ title: "Parada" }} />
         <Stack.Screen name="line/[line]" options={{ title: "Línea" }} />
+        <Stack.Screen name="lugar" options={{ title: "Lugar" }} />
+        <Stack.Screen name="acerca" options={{ title: "" }} />
+        <Stack.Screen name="destino" options={{ title: "Cómo llegar" }} />
+        <Stack.Screen name="viaje" options={{ title: "Cómo llegar" }} />
         <Stack.Screen name="privacidad" options={{ title: "Privacidad" }} />
       </Stack>
     </ThemeProvider>

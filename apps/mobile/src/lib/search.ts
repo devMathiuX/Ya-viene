@@ -15,7 +15,11 @@ const MAX_LINES = 12;
 /** «Rivera y Soca», «Rivera esquina Soca» y «Rivera Soca» buscan lo mismo. */
 const CONNECTORS = new Set(["y", "e", "esq", "esquina"]);
 /** Como se escribe y como figura en los datos. */
-const SYNONYMS: Record<string, string> = { avenida: "av", bulevar: "bv", bvar: "bv", camino: "cno", general: "gral", doctor: "dr", doctora: "dra", pasaje: "psje" };
+const SYNONYMS: Record<string, string> = {
+  avenida: "av", bulevar: "bv", bvar: "bv", camino: "cno", general: "gral", doctor: "dr", doctora: "dra", pasaje: "psje",
+  rambla: "rbla", republica: "rep", boulevard: "bv", blvr: "bv", br: "bv", avda: "av", coronel: "cnel", capitan: "cap", ingeniero: "ing", arquitecto: "arq", profesor: "prof",
+  maestra: "mtra", padre: "pdre", presidente: "pte", teniente: "tte", brigadier: "brig", escribano: "esc", continuacion: "cont",
+};
 
 export function words(text: string): string[] {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/)

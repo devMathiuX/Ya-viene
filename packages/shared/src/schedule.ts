@@ -77,7 +77,7 @@ export function tripStatus(data: Pick<StaticPackage, "days" | "special">, date: 
 }
 
 /** ¿Rige en ese momento un horario especial que no se conoce? */
-export function hasSpecialSchedule(data: StaticPackage, at: number): boolean {
+export function hasSpecialSchedule(data: Pick<StaticPackage, "special">, at: number): boolean {
   const date = localDate(at);
   const seconds = (at - dayStart(date)) / 1000;
   const [from, to] = data.special[date] ?? [0, 0];
