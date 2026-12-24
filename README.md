@@ -1,48 +1,63 @@
-# Ya Viene
+<p align="center"><img src="sitio/img/logo.svg" alt="" width="112" height="112"></p>
 
-Cuántos minutos faltan para tu ómnibus en Montevideo. No es una app oficial.
+<h1 align="center">Ya Viene</h1>
 
-Para instalarla en el teléfono, ver [docs/instalar.md](docs/instalar.md). Para publicar una versión, [docs/publicar.md](docs/publicar.md).
+<p align="center">Cuántos minutos faltan para tu ómnibus en Montevideo.<br>Para Android y iPhone. Gratis, sin anuncios y sin registro.</p>
 
-Cómo está hecha: [docs/pulido.md](docs/pulido.md), [docs/mapa.md](docs/mapa.md), [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="sitio/img/inicio-oscuro.webp"><img src="sitio/img/inicio-claro.webp" alt="Pantalla de inicio, con los minutos que faltan en tus paradas favoritas y en las cercanas" width="270"></picture>
+  &nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="sitio/img/mapa-oscuro.webp"><img src="sitio/img/mapa-claro.webp" alt="Mapa con el recorrido de la línea 103 y sus ómnibus" width="270"></picture>
+</p>
 
-## Requisitos
+<p align="center"><sub>Capturas con ómnibus simulados.</sub></p>
 
-Node.js 22.18 o posterior. Antes de cualquier comando, `npm install`.
+**No es una app oficial.** No tiene relación con la Intendencia de Montevideo ni con el STM.
 
-## Levantar el backend
+## Qué podés hacer
 
-1. `npm start`. La primera vez baja los horarios abiertos de la Intendencia y tarda menos de un minuto.
-2. Abrí http://localhost:8080/v1/stops/3991/arrivals.
+- **Ver cuándo viene.** Guardás tus paradas con la estrella y las ves apenas abrís la app, con los minutos que faltan para cada línea.
+- **Encontrar una parada.** Por línea, por número de parada, por cruce de calles o mirando las que tenés cerca.
+- **Seguir una línea en el mapa.** Con su recorrido, sus paradas y sus ómnibus en vivo.
+- **Usarla sin internet.** Las paradas y los horarios quedan guardados en el teléfono.
 
-Sin credenciales responde solo horarios teóricos. Para tener arribos en vivo, copiá `.env.example` como `.env` y completá el ID y el secreto de cliente.
+## Qué quiere decir cada dato
 
-Con Docker: `docker build -t ya-viene .` y `docker run -p 8080:8080 --env-file .env -v ya-viene:/datos ya-viene`. Tiene que haber una sola instancia, porque el límite de 10 llamadas por minuto es por cuenta.
+| En la app | Qué es |
+|---|---|
+| **En vivo** | Sale de la posición del ómnibus en la calle |
+| **Horario** | Es la hora teórica: el ómnibus puede pasar antes o después |
 
-## Ver la app
+Si no hay dato, la app te lo dice. En algunos feriados el horario cambia y no está publicado: esos días se ven solo los ómnibus en vivo.
 
-1. Dejá el backend andando con `npm start`.
-2. En otra terminal, `npm run app`.
-3. Instalá Expo Go en el teléfono, conectalo a la misma red wifi que la computadora y escaneá el código QR. En iPhone se escanea con la cámara.
+## Descargar
 
-Si el teléfono no llega al backend, permití Node.js en el Firewall de Windows para redes privadas. `npm run app:web` la abre en el navegador.
+**Todavía no hay una versión para descargar.** Antes de publicar la primera estamos midiendo qué tan bien acierta. Cuando salga, va a estar en [Releases](https://github.com/devMathiuX/Ya-viene/releases): no se publica en Google Play ni en App Store.
 
-## Cambiar el mapa
+- **Android:** se baja un archivo y se abre.
+- **iPhone:** es más trabajoso. Hace falta una computadora la primera vez y, con una cuenta gratuita de Apple, renovarla cada 7 días.
 
-El mapa de Montevideo (`apps/mobile/assets/map`) va dentro de la app. Después de tocar `apps/mobile/map`, corré `npm run map --workspace @ya-viene/mobile`. Cómo renovar los datos de las calles está en [docs/mapa.md](docs/mapa.md).
+Los pasos están en la [guía de instalación](docs/instalar.md).
 
-## Medir la fase 0
+## Tu privacidad
 
-1. Copiá `.env.example` como `.env` y completá el ID y el secreto de cliente.
-2. `npm run fase0:probar -- --desde uruguay` prueba el token y cada endpoint, y baja el GTFS.
-3. `npm run fase0:gtfs` compara `lineVariantId` con el GTFS.
-4. `npm run fase0:registrar -- --parada 3991 --minutos 90` registra una hora y media de datos.
-5. `npm run fase0:analizar -- --registro datos/registro-....jsonl` calcula el error.
+- **Tu ubicación no sale del teléfono.** Se usa ahí mismo para ordenar las paradas cercanas y mostrarte en el mapa.
+- **No sabemos quién sos.** No hay cuentas ni rastreo, y el servidor no guarda tu dirección IP ni qué paradas mirás.
+- **Tus favoritos quedan en tu teléfono.** Para traer sus arribos, la app le pide esas paradas al servidor, sin tu nombre ni un identificador tuyo.
 
-Corré uno por vez y con el backend apagado: cada proceso cuenta sus propias llamadas y el límite de 10 por minuto es compartido.
+## Preguntas frecuentes
 
-## Pruebas
+**¿Por qué dice «Horario» y no «En vivo»?** Porque no hay una posición reciente de ese ómnibus. En las paradas cercanas de la pantalla de inicio es siempre así: tocá una para verla en vivo.
 
-`npm test`
+**¿Funciona fuera de Montevideo?** No, solo tiene los ómnibus urbanos de Montevideo.
 
-`npm run typecheck` comprueba los tipos. `npm run carga -- --usuarios 1000 --segundos 90` simula usuarios contra una API simulada; necesita haber corrido `npm start` una vez.
+**¿Se actualiza sola?** No. Hay que bajar la versión nueva e instalarla encima. Los favoritos se conservan.
+
+**¿Encontraste un error?** [Contanos qué pasó](https://github.com/devMathiuX/Ya-viene/issues), con la línea, la parada y la hora.
+
+## De dónde salen los datos
+
+- **Ómnibus y horarios:** Intendencia de Montevideo, con la API de Transporte Público y el conjunto de datos [«Horarios de ómnibus urbanos, por parada»](https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm), bajo la Licencia de Datos Abiertos – Uruguay. No los mostramos tal cual: los combinamos y calculamos con ellos los minutos que faltan.
+- **Mapa:** [© OpenStreetMap y sus colaboradores](https://www.openstreetmap.org/copyright), con licencia ODbL. El recorte de Montevideo sale de Protomaps.
+
+<sub>¿Programás? El código se explica en [docs/desarrollo.md](docs/desarrollo.md).</sub>
