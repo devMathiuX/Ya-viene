@@ -91,11 +91,11 @@ test("las características van con el ómnibus en vivo y no con el horario teór
   assert.equal("features" in stopArrivals(network, plain, "103", T)!.arrivals[0]!, false);
 });
 
-test("avisa cuando rige un horario especial", () => {
+test("avisa cuando rige un horario especial, y muestra los teóricos igual", () => {
   const special = new Network(smallPackage({ "20261228": [0] }, { "20261228": [14_400, 108_000] }));
   const result = stopArrivals(special, new Fleet(), "101", T)!;
   assert.equal(result.notice, "special_schedule");
-  assert.deepEqual(result.arrivals, []);
+  assert.deepEqual(result.arrivals.map(({ type }) => type), ["scheduled"]);
 });
 
 /** API falsa sobre el reloj virtual. Cuenta cada llamada, token incluido. */

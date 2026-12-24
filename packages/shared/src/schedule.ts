@@ -12,8 +12,8 @@ export interface StaticPackage {
   /** Servicios que corren cada fecha (AAAAMMDD). Una fecha ausente no tiene dato. */
   days: Record<string, number[]>;
   /**
-   * Fechas con horario especial no publicado: entre esos dos segundos del día (el final no incluido) no hay
-   * horario teórico confiable.
+   * Fechas con horario especial no publicado: entre esos dos segundos del día (el final no incluido) el horario
+   * teórico es una aproximación y hay que avisarlo.
    */
   special: Record<string, [from: number, to: number]>;
 }
@@ -47,14 +47,12 @@ export function scheduledPasses(data: StaticPackage, variant: StaticVariant, sto
   const found: ScheduledPass[] = [];
   for (let day = dayStart(localDate(from)) - DAY_MS; day <= to; day += DAY_MS) {
     const date = localDate(day);
-    const services = data.days[date];
-    if (!services) continue;
-    const [specialFrom, specialTo] = data.special[date] ?? [0, 0];
+    if (!data.days[date]) continue;
     const { trips } = variant;
     for (let i = 0; i < trips.length; i += TRIP_FIELDS) {
       const start = trips[i + 1]!;
       const first = trips[i + 2]!;
-      if (stop < first || (start >= specialFrom && start < specialTo) || !services.includes(trips[i]!)) continue;
+      if (stop < first || tripStatus(data, date, trips[i]!, start) === "no") continue;
       // Un viaje no dura más de 6 horas: evita sumar el perfil de los que quedan lejos.
       if (day + start * 1000 > to || day + (start + 6 * 3600) * 1000 < from) continue;
       const profile = data.profiles[trips[i + 3]!]!;
@@ -68,7 +66,17 @@ export function scheduledPasses(data: StaticPackage, variant: StaticVariant, sto
   return found.sort((a, b) => a.at - b.at);
 }
 
-/** ¿Rige un horario especial en ese momento? */
+/** `estimated`: ese día rige un horario especial que no se conoce, y el viaje es lo más parecido que hay. */
+export type TripStatus = "no" | "estimated" | "scheduled";
+
+/** ¿Corre ese día un viaje de ese servicio que sale a los `start` segundos? */
+export function tripStatus(data: Pick<StaticPackage, "days" | "special">, date: string, service: number, start: number): TripStatus {
+  if (!data.days[date]?.includes(service)) return "no";
+  const [from, to] = data.special[date] ?? [0, 0];
+  return start >= from && start < to ? "estimated" : "scheduled";
+}
+
+/** ¿Rige en ese momento un horario especial que no se conoce? */
 export function hasSpecialSchedule(data: StaticPackage, at: number): boolean {
   const date = localDate(at);
   const seconds = (at - dayStart(date)) / 1000;

@@ -53,7 +53,13 @@ test("horario sin conexión: ordenado, hasta 3 horas y pasada la medianoche", ()
   assert.deepEqual(scheduledArrivals(schedule, at("00:30", "2026-12-29")).map(({ line, arrivalAt }) => [line, arrivalAt]), [["L22", at("01:10", "2026-12-29")]]);
 });
 
-test("feriado: sin horario y con aviso", () => {
+test("víspera sin horario publicado: el de siempre, con aviso", () => {
+  const board = resolveBoard(undefined, schedule, at("18:00", "2026-12-31"))!;
+  assert.deepEqual(board.arrivals.map(({ type }) => type), ["scheduled", "scheduled", "scheduled"]);
+  assert.equal(board.special, true);
+});
+
+test("feriado sin servicio conocido: sin horario y con aviso", () => {
   const board = resolveBoard(undefined, schedule, at("18:00", "2027-01-01"))!;
   assert.deepEqual(board.arrivals, []);
   assert.equal(board.special, true);
