@@ -43,7 +43,7 @@ Los tipos están en `packages/shared`, junto con el cálculo de horarios teóric
 
 El servidor publicado es `apps/api/src/cloudflare`: el mismo recolector, el mismo cálculo y las mismas respuestas, dentro de un Durable Object. Hay una sola instancia, y el limitador guarda sus llamadas, así que reiniciarlo no supera el límite.
 
-Probado el 24/12/2026 con `wrangler dev` y ómnibus simulados: 1.000 usuarios durante 50 s, 3.337 pedidos, todos con respuesta 200, y 7 llamadas externas por minuto como máximo. Con 1.222 ómnibus la memoria usada fue de 33 MB, con picos de 56; el tope es 128. **Falta probarlo en Cloudflare y con la API real.**
+Probado el 24/12/2026 con `wrangler dev` y ómnibus simulados: 1.000 usuarios durante 50 s, 3.337 pedidos, todos con respuesta 200, y 7 llamadas externas por minuto como máximo. Con 1.222 ómnibus la memoria usada fue de 33 MB, con picos de 56; el tope es 128. Desde ese día corre en Cloudflare con la API real.
 
 Diferencias con la versión de Docker: no completa las 34 paradas sin ubicación ni usa el GTFS de respaldo.
 

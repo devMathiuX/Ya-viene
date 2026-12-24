@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # Dirección pública del backend. No es un secreto: queda dentro de la app.
-  EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+  EXPO_PUBLIC_API_URL: ${{ vars.API_URL || 'https://ya-viene.mathiux777.workers.dev' }}
   EXPO_NO_TELEMETRY: "1"
   NODE_ENV: production
 

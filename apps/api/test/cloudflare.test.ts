@@ -91,7 +91,11 @@ test("con la API caída espacia las consultas y la alarma no se pierde", async (
 test("no consulta a la Intendencia durante una pausa, y después retoma", async () => {
   const { get, run, calls } = setup({ pauses: "2026-12-28T10:15-03:00/2026-12-28T10:45-03:00" });
   await get("/health");
-  await run(60 * MINUTE);
+  const paused = async () => ((await (await get("/health")).json()) as { paused: boolean }).paused;
+  assert.equal(await paused(), false);
+  await run(20 * MINUTE);
+  assert.equal(await paused(), true);
+  await run(40 * MINUTE);
   const [from, to] = [local("2026-12-28T10:15:00"), local("2026-12-28T10:45:00")];
   assert.ok(calls.some((at) => at < from));
   assert.deepEqual(calls.filter((at) => at >= from + 1_000 && at < to), []);

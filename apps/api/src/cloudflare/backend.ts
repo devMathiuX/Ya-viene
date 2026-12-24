@@ -76,6 +76,7 @@ export class Backend {
     this.#collector = client && new Collector({ client, fleet: this.#fleet, clock, log, network: () => this.#static?.network });
     this.#routes = new Routes({
       state: () => this.#static, fleet: this.#fleet, collector: this.#collector, clock, simulated: Boolean(env.IMM_API_BASE),
+      paused: (now) => this.#pause(now) !== undefined,
     });
     const saved = this.#storage.kv.get("static") as Uint8Array<ArrayBuffer> | undefined;
     if (saved) {
@@ -99,7 +100,7 @@ export class Backend {
     try {
       await this.#refreshStatic();
       const now = this.#clock.now();
-      const pause = this.#pauses.find(({ from, to }) => now >= from && now < to);
+      const pause = this.#pause(now);
       if (pause) {
         wait = Math.min(pause.to - now, PAUSED_CHECK_MS);
         return;
@@ -120,6 +121,10 @@ export class Backend {
       this.#awake = setTimeout(() => {}, wait + AWAKE_MARGIN_MS);
       (this.#awake as { unref?: () => void }).unref?.();
     }
+  }
+
+  #pause(now: number) {
+    return this.#pauses.find(({ from, to }) => now >= from && now < to);
   }
 
   #answer(path: string, ip: string): Reply {

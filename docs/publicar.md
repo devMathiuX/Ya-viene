@@ -17,7 +17,9 @@ Corre en el plan gratuito de Cloudflare Workers, sin tarjeta. `apps/api/wrangler
 3. `npm run desplegar` sube el servidor y las credenciales de tu `.env`. La primera vez pide elegir un nombre para la dirección. **Va a quedar a la vista de todos**, así que no uses tu nombre completo ni tu correo.
 4. Al final muestra la dirección, como `https://ya-viene.<nombre>.workers.dev`. Abrila con `/health` al final: en un par de minutos tiene que decir `"status":"ok"` y `"live":"ok"`.
 
-Si después de cinco minutos dice `"live":"off"` o `"stale"`, corré `npm run desplegar:registro` para ver el motivo. **No está comprobado que la Intendencia acepte conexiones desde Cloudflare**; eso se sabe recién en este paso.
+Si después de cinco minutos dice `"live":"off"` o `"stale"`, corré `npm run desplegar:registro` para ver el motivo.
+
+Está en marcha desde el 24/12/2026 en https://ya-viene.mathiux777.workers.dev/health, y la Intendencia le responde.
 
 Mientras ese servidor esté prendido, no corras otro con las mismas credenciales: el límite de 10 llamadas por minuto es por cuenta. Para dejarlo libre un rato, por ejemplo para medir, agregá el rango en `PAUSAS`, dentro de `apps/api/wrangler.jsonc`: mientras tanto la app muestra horarios teóricos. Para actualizarlo, de nuevo `npm run desplegar`. Para volver a la versión anterior, `npx wrangler rollback --config apps/api/wrangler.jsonc`.
 
@@ -67,7 +69,7 @@ En GitHub, [Settings > Secrets and variables > Actions](https://github.com/devMa
 |---|---|---|
 | Secret | `ANDROID_KEYSTORE_BASE64` | El contenido de `ya-viene-firma.p12.base64` |
 | Secret | `ANDROID_KEYSTORE_PASSWORD` | La contraseña que mostró el script |
-| Variable | `API_URL` | La dirección del servidor, como `https://ya-viene.<nombre>.workers.dev` |
+| Variable, opcional | `API_URL` | Solo si cambia la dirección del servidor. Sin ella se usa la que está en marcha |
 
 La dirección del servidor queda dentro de la app. Si cambia, las versiones ya instaladas dejan de recibir datos.
 
