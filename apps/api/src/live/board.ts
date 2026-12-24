@@ -1,7 +1,7 @@
-import { hasSpecialSchedule, scheduledPasses, type Arrival, type LineVehicles, type LiveStatus, type StopArrivals } from "@ya-viene/shared";
+import { hasSpecialSchedule, scheduledPasses, type Arrival, type BusFeature, type LineVehicles, type LiveStatus, type StopArrivals } from "@ya-viene/shared";
 import { MAX_POSITION_AGE_MS } from "../arrivals/estimate.ts";
 import type { Network } from "../static/network.ts";
-import { busEta, hasPassed, type Fleet } from "./fleet.ts";
+import { busEta, hasPassed, type Fleet, type Tracked } from "./fleet.ts";
 
 /** Alcanza para mostrar el próximo aun en líneas de poca frecuencia. */
 const HORIZON_MS = 3 * 3_600_000;
@@ -33,7 +33,7 @@ export function stopArrivals(network: Network, fleet: Fleet, stopId: string, now
       if (known !== undefined && (eta !== undefined || hasPassed(bus, stopAlong!))) passes = passes.filter((pass) => pass.trip !== known);
       if (eta === undefined) continue;
       const arrivalAt = Math.round(now + eta * 1000);
-      live.push({ type: "live", ...base, arrivalAt, vehicleId: bus.id, positionAt: bus.at });
+      live.push({ type: "live", ...base, arrivalAt, vehicleId: bus.id, positionAt: bus.at, ...features(bus) });
       if (known === undefined) unmatched.push(arrivalAt);
     }
     for (const at of unmatched) {
@@ -60,6 +60,10 @@ export function stopArrivals(network: Network, fleet: Fleet, stopId: string, now
   };
 }
 
+function features(bus: Tracked): { features?: BusFeature[] } {
+  return bus.features.length > 0 ? { features: bus.features } : {};
+}
+
 export function lineVehicles(network: Network, fleet: Fleet, line: string, now: number): LineVehicles | undefined {
   if (!network.lines.has(line)) return undefined;
   return {
@@ -73,6 +77,7 @@ export function lineVehicles(network: Network, fleet: Fleet, line: string, now: 
       destination: network.variants.get(bus.variantId)?.destination ?? "",
       position: [bus.position[0], bus.position[1]],
       at: bus.at,
+      ...features(bus),
     })),
   };
 }

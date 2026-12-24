@@ -1,4 +1,4 @@
-import type { Arrival } from "@ya-viene/shared";
+import type { Arrival, BusFeature } from "@ya-viene/shared";
 import { isExpired, type ArrivalGroup, type Board } from "./board.ts";
 import type { StopSchedule } from "./static-db.ts";
 
@@ -36,9 +36,22 @@ export function splitDestination(destination: string): { place: string; via: str
   return place && via ? { place, via: `Por ${via}` } : { place: destination, via: undefined };
 }
 
+/** En el orden en que se muestran. */
+const FEATURE_NAMES: Record<BusFeature, string> = { electric: "Eléctrico", air: "Aire acondicionado", low_floor: "Piso bajo", lift: "Plataforma elevadora" };
+export const FEATURES = Object.keys(FEATURE_NAMES) as BusFeature[];
+
+export function featureName(feature: BusFeature): string {
+  return FEATURE_NAMES[feature];
+}
+
+/** Las características de uno o más ómnibus, sin repetir. Un servidor más nuevo puede mandar alguna que esta versión no conoce. */
+export function featuresOf(buses: { features?: BusFeature[] }[]): BusFeature[] {
+  return FEATURES.filter((feature) => buses.some(({ features }) => features?.includes(feature)));
+}
+
 export function describeGroup({ next, later }: ArrivalGroup, now: number): string {
   const describe = ({ type, arrivalAt }: Arrival) => `${formatWait(arrivalAt, now).spoken}, ${type === "live" ? "en vivo" : "horario teórico"}`;
-  return [`Línea ${next.line} a ${next.destination}, ${describe(next)}`, ...later.map((arrival) => `Después, ${describe(arrival)}`)].join(". ");
+  return [`Línea ${next.line} a ${next.destination}, ${describe(next)}`, ...featuresOf([next]).map(featureName), ...later.map((arrival) => `Después, ${describe(arrival)}`)].join(". ");
 }
 
 /** Por qué no se ven datos en vivo, o `undefined` si todo anda bien. */

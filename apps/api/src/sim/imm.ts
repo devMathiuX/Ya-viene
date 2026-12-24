@@ -104,9 +104,19 @@ function vehicles(network: Network, now: number): Vehicle[] {
       // Como la API real: la hora de la respuesta, no la de la posición.
       timestamp: `${new Date(now - 3 * 3_600_000).toISOString().slice(0, 19)}-03:00`,
       location: { type: "Point", coordinates: pointAt(path.points, meters) },
+      ...equipment(hash(`equipo/${bus.id}`)),
     });
   }
   return list;
+}
+
+/** Proporciones parecidas a las que se vieron en la API real. */
+function equipment(random: number): Pick<Vehicle, "access" | "thermalConfort" | "emissions"> {
+  if (random < 0.07) return { access: "PISO BAJO", thermalConfort: "Aire Acondicionado", emissions: "Cero emisiones" };
+  if (random < 0.45) return { access: "PISO BAJO", thermalConfort: "Aire Acondicionado", emissions: "Euro V" };
+  if (random < 0.52) return { access: "PLATAFORMA ELEVADORA", thermalConfort: "Sin datos", emissions: "Euro III" };
+  if (random < 0.54) return { access: "Sin datos", thermalConfort: "Sin datos", emissions: "Sin datos" };
+  return { access: "COMÚN", thermalConfort: "Sin datos", emissions: "Euro III" };
 }
 
 function upcoming(network: Network, stopId: string, lines: string[], now: number): UpcomingBus[] {

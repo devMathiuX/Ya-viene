@@ -2,9 +2,10 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { FEATURES } from "../../lib/format";
 import { Icon } from "../../ui/icon";
 import { Logo } from "../../ui/logo";
-import { Card, Divider, TypeTag, styles as shared } from "../../ui/parts";
+import { Card, Divider, Features, TypeTag, styles as shared } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
 import { Text } from "../../ui/text";
 import { useColors } from "../../ui/theme";
@@ -39,6 +40,11 @@ export default function About() {
         <View style={styles.block}>
           <TypeTag live={false} />
           <Text>Es la hora teórica: el ómnibus puede pasar antes o después.</Text>
+        </View>
+        <Divider />
+        <View style={styles.block}>
+          <Features named features={FEATURES} />
+          <Text>Es lo que la Intendencia informa del ómnibus que viene, solo si está en vivo. Si falta un ícono, puede que no lo tenga o que no esté informado.</Text>
         </View>
       </Section>
       <Section title="De dónde salen los datos">
