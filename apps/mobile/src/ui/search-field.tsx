@@ -8,17 +8,18 @@ interface Props {
   onChange: (text: string) => void;
   label: string;
   placeholder: string;
+  autoFocus?: boolean;
 }
 
 /** Campo de búsqueda, para ir dentro del cartel amarillo. */
-export function SearchField({ value, onChange, label, placeholder }: Props) {
+export function SearchField({ value, onChange, label, placeholder, autoFocus = false }: Props) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
   return (
     <View style={[styles.field, { backgroundColor: colors.surface, borderColor: focused ? ON_BRAND : colors.surface }]}>
       <Icon name="search" size={22} color={colors.muted} />
       <TextInput
-        value={value} onChangeText={onChange} accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.muted}
+        autoFocus={autoFocus} value={value} onChangeText={onChange} accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.muted}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={[styles.input, { color: colors.text }]}
       />

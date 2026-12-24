@@ -57,6 +57,8 @@ function Screens() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="stop/[id]" options={{ title: "Parada" }} />
         <Stack.Screen name="line/[line]" options={{ title: "Línea" }} />
+        <Stack.Screen name="destino" options={{ title: "Cómo llegar" }} />
+        <Stack.Screen name="viaje" options={{ title: "Cómo llegar" }} />
         <Stack.Screen name="privacidad" options={{ title: "Privacidad" }} />
       </Stack>
     </ThemeProvider>
