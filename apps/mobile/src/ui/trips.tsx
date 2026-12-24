@@ -17,7 +17,7 @@ export function Trips({ title, trips }: { title: string; trips: Trip[] }) {
   if (trips.length === 0) return null;
   return (
     <>
-      <Text kind="heading" accessibilityRole="header">{title}</Text>
+      <Text kind="heading" accessibilityRole="header" style={styles.title}>{title}</Text>
       <Card>
         {trips.map(({ to, from }, i) => {
           const saved = savedAt(places, to);
@@ -43,5 +43,6 @@ export function Trips({ title, trips }: { title: string; trips: Trip[] }) {
 }
 
 const styles = StyleSheet.create({
+  title: { marginTop: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingVertical: 10, paddingHorizontal: 2 },
 });
