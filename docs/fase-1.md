@@ -39,15 +39,24 @@ Los tipos están en `packages/shared`, junto con el cálculo de horarios teóric
 - El recolector no corre en Uruguay por separado: la fase 0 no encontró bloqueo desde la nube.
 - El límite por IP es de 300 pedidos por minuto, porque los celulares de un mismo operador comparten IP. Las IP no se guardan: el limitador usa un resumen con clave aleatoria, en memoria.
 
+## En Cloudflare
+
+El servidor publicado es `apps/api/src/cloudflare`: el mismo recolector, el mismo cálculo y las mismas respuestas, dentro de un Durable Object. Hay una sola instancia, y el limitador guarda sus llamadas, así que reiniciarlo no supera el límite.
+
+Probado el 24/12/2026 con `wrangler dev` y ómnibus simulados: 1.000 usuarios durante 50 s, 3.337 pedidos, todos con respuesta 200, y 7 llamadas externas por minuto como máximo. Con 1.222 ómnibus la memoria usada fue de 33 MB, con picos de 56; el tope es 128. **Falta probarlo en Cloudflare y con la API real.**
+
+Diferencias con la versión de Docker: no completa las 34 paradas sin ubicación ni usa el GTFS de respaldo.
+
 ## Límites conocidos
 
 - 34 paradas no tienen ubicación en la capa abierta. Sin ellas faltan las líneas turísticas BT1 y BT2 (50 salidas por día) y otros 7 viajes. Con credenciales se completan con `/buses/busstops`; falta comprobarlo con la API real.
 - La Semana de Turismo y otras fechas con horario especial no están contempladas.
 - `officialDifferenceS` en `/health` compara con el anuncio de la Intendencia, no con el paso real.
-- La memoria del limitador se pierde al reiniciar: reiniciar varias veces en un minuto puede superar el límite.
+- En Docker, la memoria del limitador se pierde al reiniciar: reiniciar varias veces en un minuto puede superar el límite.
 
 ## Dependencias
 
+- `wrangler`, solo de desarrollo: probar y subir el servidor a Cloudflare.
 - `fastify`: servidor HTTP pedido en el documento original.
 - `@fastify/compress`: respuestas comprimidas.
 - `@fastify/rate-limit`: límite de pedidos por IP.

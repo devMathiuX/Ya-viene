@@ -3,9 +3,12 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@ya-viene/shared": "*",
     "@fastify/compress": "^9.4.2",
     "@fastify/rate-limit": "^11.3.1",
+    "@ya-viene/shared": "*",
     "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

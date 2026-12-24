@@ -18,6 +18,8 @@
     "fase0:registrar": "node apps/api/src/fase0/registrar.ts",
     "fase0:analizar": "node apps/api/src/fase0/analizar.ts",
     "carga": "node apps/api/src/sim/carga.ts",
+    "desplegar": "wrangler deploy --config apps/api/wrangler.jsonc --secrets-file .env",
+    "desplegar:registro": "wrangler tail --config apps/api/wrangler.jsonc",
     "app": "npm start --workspace @ya-viene/mobile",
     "app:web": "npm run web --workspace @ya-viene/mobile",
     "app:version": "node scripts/version.ts"

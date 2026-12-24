@@ -15,7 +15,7 @@ Node.js 22.18 o posterior. Antes de cualquier comando, `npm install`.
 
 Sin credenciales responde solo horarios teóricos. Para tener arribos en vivo, copiá `.env.example` como `.env` y completá el ID y el secreto de cliente.
 
-Con Docker: `docker build -t ya-viene .` y `docker run -p 8080:8080 --env-file .env -v ya-viene:/datos ya-viene`. Tiene que haber una sola instancia, porque el límite de 10 llamadas por minuto es por cuenta.
+El servidor publicado corre en Cloudflare: ver [publicar.md](publicar.md). Con Docker: `docker build -t ya-viene .` y `docker run -p 8080:8080 --env-file .env -v ya-viene:/datos ya-viene`. Tiene que haber una sola instancia, porque el límite de 10 llamadas por minuto es por cuenta.
 
 ## Ver la app
 

@@ -1,14 +1,14 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
-import { gunzipSync } from "node:zlib";
-import { DAY_MS, dayStart, localDate, type StaticPackage } from "@ya-viene/shared";
+import { DAY_MS, dayStart, localDate } from "@ya-viene/shared";
 import type { LngLat } from "../arrivals/path.ts";
 import type { ImmClient } from "../imm/client.ts";
 import type { Clock } from "../imm/limiter.ts";
 import type { BusStop } from "../imm/types.ts";
 import { reason } from "../live/collector.ts";
 import { Network } from "./network.ts";
+import { assertComplete, countTrips, parsePackage, type StaticState } from "./package.ts";
 
 export interface BuildRequest {
   now: number;
@@ -22,12 +22,6 @@ export interface BuiltPackage {
   version: string;
   warnings: string[];
   gzip: Uint8Array;
-}
-
-export interface StaticState {
-  version: string;
-  gzip: Buffer;
-  network: Network;
 }
 
 export interface StoreOptions {
@@ -89,9 +83,8 @@ export class StaticStore {
     }
     const before = this.state && countTrips(this.state.network.data);
     const gzip = Buffer.from(built.gzip);
-    const next = parse(gzip);
-    // Una descarga incompleta no puede reemplazar un horario bueno.
-    if (countTrips(next) < (before ?? 1) * 0.65) throw new Error("El horario nuevo tiene muchos menos viajes que el anterior: se descarta");
+    const next = parsePackage(gzip);
+    assertComplete(next, before);
     mkdirSync(this.#o.dataDir, { recursive: true });
     writeAtomic(join(this.#o.dataDir, "static.json.gz"), gzip);
     writeAtomic(join(this.#o.dataDir, "static.version.json"), JSON.stringify({ version: built.version }));
@@ -99,7 +92,7 @@ export class StaticStore {
     this.#o.log(`Horarios ${built.version} (${next.source}): ${next.variants.length} recorridos, ${countTrips(next)} viajes. ${built.warnings.join(", ")}`);
   }
 
-  #apply(version: string, gzip: Buffer, data = parse(gzip)): void {
+  #apply(version: string, gzip: Buffer<ArrayBuffer>, data = parsePackage(gzip)): void {
     this.state = { version, gzip, network: new Network(data) };
     this.#o.onChange?.();
   }
@@ -139,22 +132,12 @@ function untilNextRefresh(now: number): number {
   return (today > now ? today : today + DAY_MS) - now + Math.random() * 20 * 60_000;
 }
 
-function parse(gzip: Buffer): StaticPackage {
-  const data = JSON.parse(gunzipSync(gzip).toString("utf8")) as StaticPackage;
-  if (data.format !== 2) throw new Error("formato de otra versión");
-  return data;
-}
-
-function countTrips(data: StaticPackage): number {
-  return data.variants.reduce((sum, variant) => sum + variant.trips.length / 4, 0);
-}
-
 function writeAtomic(path: string, content: Buffer | string): void {
   writeFileSync(`${path}.tmp`, content);
   renameSync(`${path}.tmp`, path);
 }
 
-function runWorker(request: BuildRequest): Promise<BuiltPackage> {
+export function runWorker(request: BuildRequest): Promise<BuiltPackage> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./build-worker.ts", import.meta.url), { workerData: request });
     worker.once("message", resolve);
