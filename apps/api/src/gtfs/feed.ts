@@ -10,6 +10,8 @@ export interface Trip {
   service: string;
   shape: string;
   route: string;
+  /** Destino que muestra el ómnibus; vacío si el GTFS no lo trae. */
+  headsign: string;
 }
 
 export interface StopTime {
@@ -65,7 +67,7 @@ export class Feed {
     }
     for (const get of records(this.#required("trips.txt"))) {
       const id = get("trip_id");
-      this.trips.set(id, { id, service: get("service_id"), shape: get("shape_id"), route: get("route_id") });
+      this.trips.set(id, { id, service: get("service_id"), shape: get("shape_id"), route: get("route_id"), headsign: get("trip_headsign") });
     }
   }
 
