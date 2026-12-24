@@ -31,8 +31,6 @@ export interface Comparison {
   predictions: Prediction[];
   /** Anuncios sin arribo observado: no se pueden verificar. */
   unverified: Record<Prediction["source"], number>;
-  /** Anuncios con eta 0 a más de 500 m: la API no tiene estimación. */
-  emptyEta: number;
   ageS: { median: number | undefined; p90: number | undefined; over90: number; total: number };
 }
 
@@ -93,7 +91,6 @@ export function compare(rows: LogRow[], variants: Map<string, VariantInfo>): Com
   const end = rows.at(-1)?.at ?? 0;
   const predictions: Prediction[] = [];
   const unverified = { intendencia: 0, propio: 0 };
-  let emptyEta = 0;
   let arrivals = 0;
 
   const add = (source: Prediction["source"], bus: string, at: number, eta: number, arrival: number | undefined) => {
@@ -120,10 +117,6 @@ export function compare(rows: LogRow[], variants: Map<string, VariantInfo>): Com
   for (const row of rows) {
     if (row.kind !== "upcoming") continue;
     for (const announced of row.buses) {
-      if (announced.eta <= 0 && announced.distance > 500) {
-        emptyEta++;
-        continue;
-      }
       const bus = busKey(announced.busId);
       const track = tracks.get(bus)?.find((t) =>
         t.variant === String(announced.lineVariantId) && t.fixes[0]!.at <= row.at && t.fixes.at(-1)!.at >= row.at - 60_000);
@@ -136,7 +129,6 @@ export function compare(rows: LogRow[], variants: Map<string, VariantInfo>): Com
     arrivals,
     predictions,
     unverified,
-    emptyEta,
     ageS: { median: percentile(ages, 50), p90: percentile(ages, 90), over90: ages.filter((a) => a > 90).length, total: ages.length },
   };
 }

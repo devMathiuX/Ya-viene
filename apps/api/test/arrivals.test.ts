@@ -69,10 +69,9 @@ test("compara anuncios contra el paso real", () => {
     // La Intendencia anuncia un minuto menos de lo real.
     if (s <= 500) rows.push({ kind: "upcoming", at, buses: [{ busId: "50:1", line: "158", lineVariantId: 1, eta: 600 - s - 60, distance: 3000 - s * 5 }] });
   }
-  rows.push({ kind: "upcoming", at: start + 2_400_000, buses: [{ busId: "50:9", line: "158", lineVariantId: 1, eta: 0, distance: 18_425 }] });
+  rows.push({ kind: "fin", at: start + 2_400_000 });
   const result = compare(rows, variants);
   assert.equal(result.arrivals, 1);
-  assert.equal(result.emptyEta, 1);
   assert.equal(result.ageS.median, 5);
   const official = summarize(result.predictions.filter((p) => p.source === "intendencia"));
   const own = summarize(result.predictions.filter((p) => p.source === "propio"));

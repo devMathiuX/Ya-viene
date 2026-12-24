@@ -1,35 +1,44 @@
 # Fase 0: validar los datos
 
-Actualizado el 24/12/2026. Desde un servidor en la nube se probó el acceso sin credenciales. Lo demás espera las credenciales.
+Medido el 24/12/2026 contra la API real, desde un servidor en la nube. Falta la medición de la parada de Reducto en horario diurno.
 
-## Lo que ya se sabe
+## Resultados
 
-| Pregunta | Respuesta | Origen |
-|---|---|---|
-| ¿`lineVariantId` coincide con el GTFS? | Es el `shape_id` | Código de [mova](https://github.com/sebbge/mova). Comprobado en 3 variantes de Montevideo (3927, 9008 y 819) contra el GTFS publicado por [atlas-uruguay](https://github.com/ntgussoni/atlas-uruguay). Falta medirlo con todas |
-| ¿Cuánto dura el token? | 300 s | Código de mova. Falta medirlo |
-| ¿Hay bloqueo fuera de Uruguay? | No al conectarse desde nuestro servidor en la nube: la API y el servidor de token responden. Falta repetirlo con token | Prueba propia del 24/12/2026. Además, atlas-uruguay declara que actualiza el GTFS desde GitHub Actions |
-| ¿Los horarios se pueden ubicar sobre los recorridos? | Sí, en 1.086 de 1.086 recorridos | Prueba propia con la geometría simplificada de atlas-uruguay |
+| Pregunta | Resultado |
+|---|---|
+| ¿Funcionan los endpoints? | Sí, los 7 que usamos. Todos piden token: `/buses` responde 403 sin él |
+| ¿Hay bloqueo fuera de Uruguay? | No desde nuestro servidor en la nube, con token. Desde Uruguay no se probó |
+| ¿Cuánto dura el token? | 300 s. Las dos URL publicadas funcionan |
+| ¿`lineVariantId` coincide con el GTFS? | Es el `shape_id`. Coincidieron, con la misma línea, los 61 ómnibus en circulación. De las 2.148 variantes de la API, 1.067 están en el GTFS; las otras 1.081 no |
+| ¿Cada cuánto cambian las posiciones? | Mediana 15 s, percentil 90 18 s, percentil 99 33 s, consultando cada 15 s |
+| ¿`frecuency` es la hora de salida del viaje? | Sí, con tolerancia: 48 de 60 exactas, 9 hasta 2 minutos, 2 hasta 10 y 1 lejana |
 
-## Diferencias con el documento original
+## Error de los arribos, registro nocturno
 
-- La especificación no declara autenticación en `/buses` ni en `version.txt`, pero sin token los dos responden 403, "Authentication parameters missing" (prueba propia). El cliente manda token siempre.
-- La especificación y el manual de conexión publican URL de token distintas. Las dos responden y rechazan un pedido sin credenciales con 401. El script prueba las dos.
-- La especificación dice que `timestamp` está en UTC. Hay respuestas reales con `-03:00` y `-03`. Se aceptan todas.
-- El token dura 5 minutos, así que renovarlo consume parte del límite de 10 llamadas.
-- `upcomingbuses` puede devolver `eta: 0` para un ómnibus a 18 km. Esos casos se cuentan aparte y no se toman como arribos.
-- El GTFS vigente cubre del 21/12/2026 al 21/01/2027. Hay que actualizarlo todos los días.
+32 minutos desde las 3:37, 73 ómnibus, 94 paradas. Anuncios de menos de 10 minutos.
+
+| Fuente | Arribos | Error mediano | Percentil 90 | Hasta 2 minutos |
+|---|---|---|---|---|
+| Cálculo propio | 97 | 0,73 min | 2,23 min | 86 % |
+| `upcomingbuses` | 18 | 1,07 min | 1,99 min | 94 % |
+
+En los 18 casos que se pueden comparar uno a uno, el error mediano fue 0,43 min con el cálculo propio y 1,07 min con `upcomingbuses`. Los ómnibus llegaron en general un minuto antes de lo que anunció la Intendencia.
+
+Es una muestra nocturna, casi sin tránsito y con pocos arribos oficiales. No reemplaza la medición de Reducto, así que el criterio de la fase todavía no está cumplido.
+
+## Trampas de la API
+
+- **`timestamp` no es la hora del GPS.** Es la hora de la respuesta, igual para todos los ómnibus. Para descartar posiciones de más de 90 s hay que mirar cuándo cambiaron las coordenadas por última vez.
+- **`distance` no es la distancia que falta.** Coincide con los metros ya recorridos desde el inicio. Un `eta: 0` con `distance: 18425` es un ómnibus en la parada.
+- **El GTFS no trae feriados.** No hay `calendar_dates.txt`.
+- **El calendario del GTFS termina el 31/12/2026**, aunque `feed_info.txt` dice que vale hasta el 21/01/2027. Si no publican uno nuevo, desde el 1/1/2027 no hay ningún servicio activo.
+- La especificación dice que `timestamp` está en UTC, pero viene con `-03:00`.
 
 ## Cómo se mide
 
 - Parada 3991, Av. Gral. San Martín y Vilardebó, en Reducto: 7 líneas (150, 155, 156, 158, 396, 404 y 456).
 - La hora real de llegada se toma cuando la posición del ómnibus cruza la parada sobre su recorrido, interpolando entre dos posiciones con hasta 2 minutos de diferencia.
-- Se comparan dos fuentes: el anuncio de `upcomingbuses` y nuestro cálculo.
 - Cuentan los anuncios de menos de 10 minutos. Se descartan los de los últimos 20 minutos del registro, porque ahí solo se verían los ómnibus que se adelantaron.
 - El criterio es un error mediano de hasta 2 minutos, con al menos 30 arribos distintos.
 
-Límite del método: la hora real sale del GPS de la misma API. No detecta un ómnibus que pasa sin transmitir.
-
-## Dependencias
-
-Solo de desarrollo: `typescript` y `@types/node`, para comprobar los tipos.
+Límite del método: la hora real sale del GPS de la misma API, igual que nuestro cálculo. No detecta un ómnibus que pasa sin transmitir ni un retraso del propio GPS.
