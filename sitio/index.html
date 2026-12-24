@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Ya Viene: cuándo llega tu ómnibus en Montevideo</title>
+<meta name="description" content="App para Android y iPhone que muestra cuántos minutos faltan para tu ómnibus en Montevideo. Gratis, sin anuncios y sin registro. No es una app oficial.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFC72C">
+<link rel="canonical" href="https://devmathiux.github.io/Ya-viene/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_UY">
+<meta property="og:url" content="https://devmathiux.github.io/Ya-viene/">
+<meta property="og:title" content="Ya Viene">
+<meta property="og:description" content="Cuántos minutos faltan para tu ómnibus en Montevideo. Gratis, sin anuncios y sin registro.">
+<meta property="og:image" content="https://devmathiux.github.io/Ya-viene/img/compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ya Viene. ¿Cuándo viene?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preload" href="fuentes/barlow-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-vivo" viewBox="0 0 24 24"><path d="M12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM8.1 15.9a5.5 5.5 0 0 1 0-7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8M5.3 18.7a9.5 9.5 0 0 1 0-13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></symbol>
+  <symbol id="i-horario" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><path d="M5 17V6.5C5 4.5 8 4 12 4s7 .5 7 2.5V17zM5 12h14M7.500 17v2.5M16.5 17v2.5M8 14.5h.1M16 14.5h.1"/></symbol>
+</svg>
+
+<header class="cartel">
+  <div class="ancho barra">
+    <a class="marca" href="./"><img src="img/logo.svg" alt="" width="44" height="44">Ya Viene</a>
+    <a href="#instalar">Instalar</a>
+  </div>
+  <div class="ancho portada">
+    <div class="portada-texto">
+      <h1>¿Cuándo viene?</h1>
+      <p class="bajada">Ya Viene te dice cuántos minutos faltan para tu ómnibus en Montevideo. Es gratis, sin anuncios y sin registro.</p>
+      <!-- descarga -->
+      <p class="acciones"><a class="boton" href="#instalar">Cómo se instala</a></p>
+      <p class="nota">Todavía no hay una versión para descargar. Antes de publicar la primera estamos midiendo qué tan bien acierta.</p>
+      <!-- /descarga -->
+      <p class="nota">No es una app oficial.</p>
+    </div>
+    <figure class="telefono">
+      <picture>
+        <source srcset="img/inicio-oscuro.webp" media="(prefers-color-scheme: dark)">
+        <img src="img/inicio-claro.webp" width="780" height="1688" alt="Pantalla de inicio: la parada San Martín y Vilardebó con los minutos que faltan para las líneas 404, 158 y 156, y abajo las paradas cercanas.">
+      </picture>
+      <figcaption>Captura con ómnibus simulados</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="contenido" class="ancho recorrido">
+  <div class="linea" aria-hidden="true">
+    <svg class="union" viewBox="0 0 64 120"><path class="borde" d="M8 0 32 72V120M56 0 32 72"/><path class="trazo" d="M8 0 32 72V120M56 0 32 72"/></svg>
+    <div class="bus"><svg><use href="#i-bus"/></svg></div>
+  </div>
+
+  <section>
+    <h2>Sabés si es en vivo o si es el horario</h2>
+    <p>Cada arribo dice de dónde salen sus minutos. Si no hay dato, la app también te lo dice.</p>
+    <ul class="filas">
+      <li>
+        <span class="numero">156</span>
+        <div><strong>En vivo</strong><p>Sale de la posición del ómnibus en la calle.</p></div>
+        <span class="minutos vivo"><b>4</b> min<small><svg aria-hidden="true"><use href="#i-vivo"/></svg>En vivo</small></span>
+      </li>
+      <li>
+        <span class="numero">148</span>
+        <div><strong>Horario</strong><p>Es la hora teórica: puede pasar antes o después.</p></div>
+        <span class="minutos"><b>10</b> min<small><svg aria-hidden="true"><use href="#i-horario"/></svg>Horario</small></span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="con-captura">
+    <div>
+      <h2>Tu parada, apenas abrís</h2>
+      <p>Guardá con la estrella tus paradas, o una sola línea en una parada, y las ves arriba de todo. Abajo aparecen las que tenés cerca.</p>
+      <p>También podés buscar por línea, por número de parada o por cruce de calles, como «Rivera y Soca».</p>
+      <h3>Por dónde anda</h3>
+      <p>Elegí una línea y el mapa te muestra su recorrido, sus paradas y sus ómnibus en vivo.</p>
+      <h3>Sin internet</h3>
+      <p>La primera vez se bajan las paradas y los horarios, y quedan guardados. Sin conexión ves el horario teórico, y el mapa y la búsqueda siguen andando.</p>
+    </div>
+    <figure class="telefono">
+      <picture>
+        <source srcset="img/mapa-oscuro.webp" media="(prefers-color-scheme: dark)">
+        <img src="img/mapa-claro.webp" width="780" height="1688" loading="lazy" alt="Mapa de Montevideo con el recorrido de la línea 103 a Plaza España y once ómnibus sobre él.">
+      </picture>
+      <figcaption>Captura con ómnibus simulados</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Tu ubicación no sale del teléfono</h2>
+    <p>Se usa ahí mismo para ordenar las paradas cercanas y mostrarte en el mapa. No se guarda ni se envía.</p>
+    <dl>
+      <div><dt>Qué se envía</dt><dd>La parada que abrís, las de tus favoritos y la línea que elegís en el mapa, para saber qué ómnibus vienen. Sin tu nombre, tu ubicación ni un identificador tuyo.</dd></div>
+      <div><dt>Qué guarda el servidor</dt><dd>Ni tu dirección IP ni lo que consultaste. La empresa que lo aloja recibe tu IP para poder responderte, como en cualquier conexión.</dd></div>
+      <div><dt>Qué queda en tu teléfono</dt><dd>Tus favoritos, las paradas y los horarios. Se borran al desinstalar la app. En iPhone pueden quedar en tu copia de iCloud, si la usás.</dd></div>
+      <div><dt>Qué no hay</dt><dd>Anuncios, compras, cuentas de usuario, rastreo ni venta de datos. Esta página tampoco usa cookies ni rastreo; la aloja GitHub, que recibe tu IP.</dd></div>
+    </dl>
+  </section>
+
+  <section id="instalar">
+    <h2>Cómo se instala</h2>
+    <!-- estado -->
+    <p>No está en Google Play ni en App Store. Cuando salga la primera versión, los archivos van a estar en la <a href="https://github.com/devMathiuX/Ya-viene/releases">página de descargas</a>.</p>
+    <!-- /estado -->
+    <div class="guias">
+      <div>
+        <h3>Android</h3>
+        <ol>
+          <li>Bajá el archivo <code>.apk</code> en el teléfono y abrilo.</li>
+          <li>Si Android lo pide, permití instalar apps desde el navegador.</li>
+          <li>Tocá <strong>Instalar</strong>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>iPhone</h3>
+        <p>Es más trabajoso, porque Apple no deja instalar un <code>.ipa</code> con un toque.</p>
+        <ol>
+          <li>Con una computadora, instalá SideStore o AltStore Classic. No son nuestros ni de Apple.</li>
+          <li>Activá el modo de desarrollador del iPhone.</li>
+          <li>Bajá el archivo <code>.ipa</code> y abrilo con ese programa.</li>
+        </ol>
+        <p>Con una cuenta gratuita de Apple hay que renovarla cada 7 días, o deja de abrir.</p>
+      </div>
+    </div>
+    <p><a href="https://github.com/devMathiuX/Ya-viene/blob/main/docs/instalar.md">Leer la guía completa</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="ancho">
+    <p class="oficial">No es una app oficial</p>
+    <p>No tiene relación con la Intendencia de Montevideo ni con el STM.</p>
+    <p>Los datos son de la Intendencia de Montevideo: la API de Transporte Público y el conjunto <a href="https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm">«Horarios de ómnibus urbanos, por parada»</a>, con la Licencia de Datos Abiertos – Uruguay. No los mostramos tal cual: los combinamos y calculamos con ellos los minutos que faltan.</p>
+    <p>El mapa usa datos de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap y sus colaboradores</a>, con licencia ODbL. El recorte de Montevideo sale de Protomaps.</p>
+    <p><a href="https://github.com/devMathiuX/Ya-viene">Código en GitHub</a> <a href="https://github.com/devMathiuX/Ya-viene/issues">Avisar de un error</a></p>
+  </div>
+</footer>
+</body>
+</html>
