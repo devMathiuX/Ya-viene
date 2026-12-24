@@ -9,7 +9,7 @@ export type ArrivalType = "live" | "scheduled";
  */
 export type LiveStatus = "ok" | "stale" | "off";
 
-/** Ese día rige un horario especial que la fuente no publica: puede faltar servicio o no haber dato teórico. */
+/** Rige un horario especial que todavía no se publicó: los teóricos son aproximados y puede haber menos ómnibus. */
 export type Notice = "special_schedule";
 
 /** Lo que se sabe que tiene un ómnibus: eléctrico, aire acondicionado, piso bajo o plataforma elevadora. */

@@ -56,7 +56,8 @@ export default function About() {
         <LinkRow label="Ver la fuente de los datos" onPress={() => void Linking.openURL(SOURCE_URL)} />
         <Divider />
         <View style={styles.block}>
-          <Text>El mapa usa datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
+          <Text>Las direcciones y los cruces son de la Intendencia de Montevideo, con la Licencia de Datos Abiertos – Uruguay, modificados.</Text>
+          <Text>El mapa y los lugares conocidos usan datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
         </View>
         <Divider />
         <LinkRow label="Ver la licencia del mapa" onPress={() => void Linking.openURL(OSM_URL)} />

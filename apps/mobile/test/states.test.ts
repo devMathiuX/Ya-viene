@@ -38,7 +38,8 @@ test("un día especial no promete un horario teórico que no hay", () => {
   const special = phone(NOW + 4 * DAY_MS);
   assert.equal(special.special, true);
   assert.equal(describeProblem("offline", special), "Sin conexión.");
-  assert.doesNotMatch(describeProblem("ok", server({ withoutLive: true, special: true }))!, /Ves el horario/);
+  assert.doesNotMatch(describeProblem("ok", server({ withoutLive: true, special: true, arrivals: [] }))!, /Ves el horario/);
+  assert.match(describeProblem("offline", phone(NOW + 3 * DAY_MS))!, /teórico/);
 });
 
 test("no saber no es lo mismo que no haber ómnibus", () => {

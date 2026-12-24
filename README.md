@@ -16,6 +16,7 @@
 
 ## Qué podés hacer
 
+- **Saber cómo llegar.** Escribís una dirección, un cruce o un lugar, y te dice qué ómnibus tomar, dónde combinar, con cuál llegás antes y con cuál hacés menos transbordos.
 - **Tener a mano lo que más usás.** En el inicio están tus viajes frecuentes, tus lugares (casa, trabajo y los que quieras, con el ícono que elijas) y las paradas que más mirás.
 - **Ver cuándo viene.** Guardás tus paradas con la estrella y las ves en el inicio, con los minutos que faltan para cada línea.
 - **Encontrar una parada.** Por línea, por número de parada, por cruce de calles o mirando las que tenés cerca.
@@ -43,7 +44,7 @@ Los pasos están en la [guía de instalación](docs/instalar.md).
 
 ## Tu privacidad
 
-- **Tu ubicación no sale del teléfono.** Se usa ahí mismo para ordenar las paradas cercanas y mostrarte en el mapa.
+- **Tu ubicación no sale del teléfono.** Se usa ahí mismo para ordenar las paradas cercanas, mostrarte en el mapa y calcular cómo llegar. Las direcciones que buscás tampoco se envían.
 - **No sabemos quién sos.** No hay cuentas ni rastreo, y el servidor no guarda tu dirección IP ni qué paradas mirás.
 - **Tus lugares y tus viajes quedan en tu teléfono.** No se envían a ningún lado, y el historial se borra desde la política de privacidad de la app.
 - **Tus favoritos también.** Para traer sus arribos, la app le pide esas paradas al servidor, sin tu nombre ni un identificador tuyo.
@@ -61,6 +62,7 @@ Los pasos están en la [guía de instalación](docs/instalar.md).
 ## De dónde salen los datos
 
 - **Ómnibus y horarios:** Intendencia de Montevideo, con la API de Transporte Público y el conjunto de datos [«Horarios de ómnibus urbanos, por parada»](https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm), bajo la Licencia de Datos Abiertos – Uruguay. No los mostramos tal cual: los combinamos y calculamos con ellos los minutos que faltan.
-- **Mapa:** [© OpenStreetMap y sus colaboradores](https://www.openstreetmap.org/copyright), con licencia ODbL. El recorte de Montevideo sale de Protomaps.
+- **Direcciones y cruces:** Intendencia de Montevideo, [«Direcciones oficiales de Montevideo»](https://ckan.montevideo.gub.uy/dataset/direcciones-oficiales-de-montevideo) y su servidor de mapas, con la misma licencia. Fueron modificados.
+- **Mapa y lugares conocidos:** [© OpenStreetMap y sus colaboradores](https://www.openstreetmap.org/copyright), con licencia ODbL. El recorte de Montevideo sale de Protomaps.
 
 <sub>¿Programás? El código se explica en [docs/desarrollo.md](docs/desarrollo.md).</sub>

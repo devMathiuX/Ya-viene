@@ -178,7 +178,7 @@ export function StatusNotices({ connection, board }: { connection: Connection; b
     <>
       {board?.simulated ? <Notice icon="alert">Datos de prueba: estos ómnibus son simulados.</Notice> : null}
       {problem ? <Notice icon={connection === "offline" ? "offline" : connection === "down" ? "alert" : "clock"}>{problem}</Notice> : null}
-      {board?.special ? <Notice icon="info">Hoy rige un horario especial que no está publicado. Puede haber menos ómnibus.</Notice> : null}
+      {board?.special ? <Notice icon="info">Hoy rige un horario especial que todavía no se publicó. Los horarios pueden variar y puede haber menos ómnibus.</Notice> : null}
     </>
   );
 }
