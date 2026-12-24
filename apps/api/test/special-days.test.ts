@@ -28,7 +28,13 @@ test("la madrugada es de la noche que sigue solo si ese día hay ómnibus hasta 
 });
 
 test("busca los horarios especiales y baja solo los de las fechas pedidas", async () => {
+  const failed = new Set<string>();
   const fetcher = (async (url: string) => {
+    // Cada página falla la primera vez.
+    if (!failed.has(url)) {
+      failed.add(url);
+      throw new TypeError("fetch failed");
+    }
     const query = new URL(url).searchParams;
     const type = Number(query.get("tipoDia"));
     const rows = [["Malvín", "08:00", "08:30", "Cerro"]];
@@ -38,7 +44,7 @@ test("busca los horarios especiales y baja solo los de las fechas pedidas", asyn
     if (type === 30) return new Response(page("Horario Especial - Otro", "02.11.2026", rows));
     return new Response(page("", ""));
   }) as typeof fetch;
-  const published = await downloadPublished(["402", "103"], (date) => date === "20261224", fetcher);
+  const published = await downloadPublished(["402", "103"], (date) => date === "20261224", fetcher, 1);
   assert.deepEqual([...published.special.keys()], ["20261224"]);
   assert.equal(published.special.get("20261224")!.length, 2);
   assert.equal(published.weekday.length, 2);
