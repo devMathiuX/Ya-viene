@@ -71,7 +71,7 @@ test("estado de los datos en vivo, última parada y parada inexistente", () => {
 });
 
 test("avisa cuando rige un horario especial", () => {
-  const special = new Network(smallPackage({ "20261228": [0] }, { "20261228": 0 }));
+  const special = new Network(smallPackage({ "20261228": [0] }, { "20261228": [14_400, 108_000] }));
   const result = stopArrivals(special, new Fleet(), "101", T)!;
   assert.equal(result.notice, "special_schedule");
   assert.deepEqual(result.arrivals, []);

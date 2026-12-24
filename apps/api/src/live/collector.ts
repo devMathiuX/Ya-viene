@@ -84,8 +84,7 @@ export class Collector {
       const announced = await client.getJson<UpcomingBus[]>(`/buses/busstops/${target.stopId}/upcomingbuses`, { lines: target.bus.line, amountperline: 3 });
       const match = Array.isArray(announced) ? announced.find((item) => busKey(item.busId) === target.bus.id) : undefined;
       const own = busEta(target.bus, target.along, clock.now());
-      // `eta: 0` lejos de la parada significa que la API no tiene estimación.
-      if (!match || own === undefined || (match.eta <= 0 && match.distance > 500)) return CALIBRATE_MS;
+      if (!match || own === undefined) return CALIBRATE_MS;
       this.samples.push(match.eta - own);
       if (this.samples.length > SAMPLES_KEPT) this.samples.shift();
     } catch (error) {

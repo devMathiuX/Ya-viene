@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scheduledPasses } from "@ya-viene/shared";
-import { allLines, allStops, directionsOf, findStop, importPackage, linesAt, stopSchedule, stopsOf } from "../src/lib/static-db.ts";
+import { allLines, allStops, directionsOf, findStop, importPackage, isCurrent, linesAt, stopSchedule, stopsOf } from "../src/lib/static-db.ts";
 import { loadedDb, memoryDb, PACKAGE, at } from "./helpers.ts";
 
 test("guarda el paquete y lo devuelve igual", async () => {
@@ -35,5 +35,16 @@ test("el recorte de una parada da los mismos horarios que el paquete completo", 
 });
 
 test("rechaza un formato que no conoce", async () => {
-  await assert.rejects(importPackage(memoryDb(), JSON.stringify({ ...PACKAGE, format: 2 })), /Formato/);
+  await assert.rejects(importPackage(memoryDb(), JSON.stringify({ ...PACKAGE, format: 3 })), /Formato/);
+});
+
+test("una base guardada con otro formato no se usa", async () => {
+  const db = await loadedDb();
+  assert.equal(isCurrent(db), true);
+  await db.execAsync("UPDATE meta SET format = 1");
+  assert.equal(isCurrent(db), false);
+  const old = memoryDb();
+  await old.execAsync("CREATE TABLE meta (days TEXT)");
+  assert.equal(isCurrent(old), false);
+  assert.equal(isCurrent(memoryDb()), false);
 });

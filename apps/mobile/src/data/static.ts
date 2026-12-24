@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { deleteDatabaseAsync, openDatabaseAsync, openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
 import Storage from "expo-sqlite/kv-store";
 import { buildIndex, type SearchIndex } from "../lib/search";
-import { allLines, allStops, importPackage, stopSchedule, type Stop, type StopSchedule } from "../lib/static-db";
+import { allLines, allStops, importPackage, isCurrent, stopSchedule, type Stop, type StopSchedule } from "../lib/static-db";
 import { downloadPackage, getStaticVersion } from "./api";
 import { createStore, useStore } from "./store";
 
@@ -39,12 +39,13 @@ function openSaved(): StaticData | undefined {
   if (!version) return undefined;
   try {
     const db = openDatabaseSync(fileName(version));
-    db.getAllSync("SELECT generatedAt FROM meta", []);
-    return { version, db, schedules: new Map() };
+    if (isCurrent(db)) return { version, db, schedules: new Map() };
+    db.closeSync();
   } catch {
-    // El archivo no está o se dañó: se vuelve a descargar.
-    return undefined;
+    // El archivo se dañó.
   }
+  // Se vuelve a descargar.
+  return undefined;
 }
 
 /** Arma la base nueva en otro archivo y recién al final la cambia: si algo falla, queda la anterior. */

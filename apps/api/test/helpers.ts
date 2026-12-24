@@ -45,10 +45,10 @@ export const pointAt = (meters: number): [number, number] => [-56.18, -34.86 - m
  * Línea 158, variante 1: cinco paradas (100 a 104) hacia el sur, cada 1.112 m y 200 s.
  * Sale a las 10:00, 10:30 y 24:10 los hábiles, y a las 11:00 los domingos.
  */
-export function smallPackage(days: Record<string, number[]> = { "20261228": [0], "20261229": [0] }, special: Record<string, number> = {}): StaticPackage {
+export function smallPackage(days: Record<string, number[]> = { "20261228": [0], "20261229": [0] }, special: StaticPackage["special"] = {}): StaticPackage {
   const stops = [0, 1, 2, 3, 4].map((i) => ({ id: String(100 + i), name: `Parada ${i}`, lng: -56.18, lat: Math.round((-34.86 - i * STEP) * 1e5) / 1e5 }));
   return {
-    format: 1, source: "open-data", generatedAt: local("2026-12-28T00:00:00"), stops,
+    format: 2, source: "open-data", generatedAt: local("2026-12-28T00:00:00"), stops,
     variants: [{
       id: "1", line: "158", destination: "Centro", stops: [0, 1, 2, 3, 4],
       shape: encodePolyline(stops.map((stop) => [stop.lng, stop.lat] as const)),

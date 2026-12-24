@@ -22,7 +22,7 @@ export interface UpcomingBus {
   lineVariantId: number;
   /** Segundos. */
   eta: number;
-  /** Metros. */
+  /** Metros recorridos desde el inicio, no los que faltan (medido en la fase 0). No usar como distancia a la parada. */
   distance: number;
   location?: GeoPoint;
 }

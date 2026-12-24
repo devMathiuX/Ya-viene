@@ -31,7 +31,7 @@ Se probó en el navegador (Chromium, pantalla de 390 × 844) contra el backend c
 
 ## Límites conocidos
 
-- En feriados las paradas cercanas aparecen sin horario, porque la fuente no lo publica.
+- El 24/12, el 31/12 y los feriados las paradas cercanas aparecen sin horario, porque la fuente no lo publica.
 - Una compilación de producción necesita `EXPO_PUBLIC_API_URL` con la dirección del backend. Es una dirección pública, no un secreto.
 - La versión web existe solo para probar.
 
