@@ -19,7 +19,7 @@ Corre en el plan gratuito de Cloudflare Workers, sin tarjeta. `apps/api/wrangler
 
 Si después de cinco minutos dice `"live":"off"` o `"stale"`, corré `npm run desplegar:registro` para ver el motivo. **No está comprobado que la Intendencia acepte conexiones desde Cloudflare**; eso se sabe recién en este paso.
 
-Mientras ese servidor esté prendido, no corras otro con las mismas credenciales: el límite de 10 llamadas por minuto es por cuenta. Para actualizarlo, de nuevo `npm run desplegar`. Para volver a la versión anterior, `npx wrangler rollback --config apps/api/wrangler.jsonc`.
+Mientras ese servidor esté prendido, no corras otro con las mismas credenciales: el límite de 10 llamadas por minuto es por cuenta. Para dejarlo libre un rato, por ejemplo para medir, agregá el rango en `PAUSAS`, dentro de `apps/api/wrangler.jsonc`: mientras tanto la app muestra horarios teóricos. Para actualizarlo, de nuevo `npm run desplegar`. Para volver a la versión anterior, `npx wrangler rollback --config apps/api/wrangler.jsonc`.
 
 ### Límites
 

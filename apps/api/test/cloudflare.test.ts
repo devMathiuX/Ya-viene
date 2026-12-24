@@ -9,7 +9,7 @@ const T = local("2026-12-28T10:05:00");
 const HORARIOS_URL = "https://horarios.invalid/horarios.json.gz";
 const MINUTE = 60_000;
 
-function setup(options: { credentials?: boolean; schedule?: () => Response; buses?: () => Response } = {}) {
+function setup(options: { credentials?: boolean; schedule?: () => Response; buses?: () => Response; pauses?: string } = {}) {
   const clock = new VirtualClock(T);
   const kept = new Map<string, unknown>();
   let alarm: number | null = null;
@@ -18,7 +18,7 @@ function setup(options: { credentials?: boolean; schedule?: () => Response; buse
     getAlarm: async () => alarm,
     setAlarm: async (at) => { alarm = at; },
   } };
-  const env: Env = { HORARIOS_URL, ...(options.credentials === false ? {} : { IMM_CLIENT_ID: "id", IMM_CLIENT_SECRET: "secreto" }) };
+  const env: Env = { HORARIOS_URL, ...(options.pauses ? { PAUSAS: options.pauses } : {}), ...(options.credentials === false ? {} : { IMM_CLIENT_ID: "id", IMM_CLIENT_SECRET: "secreto" }) };
   /** Llamadas a la Intendencia, no a los horarios. */
   const calls: number[] = [];
   const schedule = options.schedule ?? (() => new Response(gzipSync(JSON.stringify(smallPackage()))));
@@ -86,6 +86,17 @@ test("con la API caída espacia las consultas y la alarma no se pierde", async (
   await run(30 * MINUTE);
   assert.ok(calls.length < 30, `${calls.length} llamadas`);
   assert.ok(alarmAt()! > clock.now());
+});
+
+test("no consulta a la Intendencia durante una pausa, y después retoma", async () => {
+  const { get, run, calls } = setup({ pauses: "2026-12-28T10:15-03:00/2026-12-28T10:45-03:00" });
+  await get("/health");
+  await run(60 * MINUTE);
+  const [from, to] = [local("2026-12-28T10:15:00"), local("2026-12-28T10:45:00")];
+  assert.ok(calls.some((at) => at < from));
+  assert.deepEqual(calls.filter((at) => at >= from + 1_000 && at < to), []);
+  assert.ok(calls.some((at) => at >= to && at < to + MINUTE));
+  assert.throws(() => setup({ pauses: "mañana" }), /PAUSAS/);
 });
 
 test("guarda los horarios y los conserva si la descarga falla o viene incompleta", async () => {

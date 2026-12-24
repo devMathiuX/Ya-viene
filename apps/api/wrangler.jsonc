@@ -11,5 +11,9 @@
   "durable_objects": { "bindings": [{ "name": "BACKEND", "class_name": "Backend" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Backend"] }],
   "triggers": { "crons": ["*/5 * * * *"] },
-  "vars": { "HORARIOS_URL": "https://raw.githubusercontent.com/devMathiuX/Ya-viene/horarios/horarios.json.gz" }
+  "vars": {
+    "HORARIOS_URL": "https://raw.githubusercontent.com/devMathiuX/Ya-viene/horarios/horarios.json.gz",
+    // Deja libre el límite de la API para la medición de la fase 0. Mientras tanto la app muestra horarios teóricos.
+    "PAUSAS": "2026-12-28T07:40-03:00/2026-12-28T10:05-03:00"
+  }
 }
