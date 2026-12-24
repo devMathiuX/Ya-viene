@@ -2,10 +2,15 @@ import { DAY_MS, encodePolyline, localDate, dayStart, type StaticPackage, type S
 import { distanceM, type LngLat } from "../arrivals/path.ts";
 
 /**
- * Feriados no laborables y vísperas de las fiestas. Tienen un horario especial que ninguna fuente publica.
+ * Feriados no laborables y vísperas de las fiestas. Tienen un horario especial que los datos abiertos no traen.
  * El 24/12/2026, un tercio de las salidas reales entre las 4 y las 5 no figuraba en el horario de día hábil.
  */
 const SPECIAL_DAYS = new Set(["0101", "0501", "0718", "0825", "1224", "1225", "1231"]);
+
+export function isSpecialDay(date: string): boolean {
+  return SPECIAL_DAYS.has(date.slice(4));
+}
+
 /** El día de trabajo del STM va de las 4 a las 4: la madrugada siguiente sigue el mismo horario especial. */
 const WORKDAY_START_S = 4 * 3600;
 const DAY_END_S = 30 * 3600;
@@ -60,7 +65,7 @@ export class PackageBuilder {
   finish(source: StaticPackage["source"], now: number, runs: (date: string) => number[] | undefined, knows: (date: string) => boolean): StaticPackage {
     const days: Record<string, number[]> = {};
     const special: StaticPackage["special"] = {};
-    const isSpecial = (date: string) => SPECIAL_DAYS.has(date.slice(4)) && !knows(date);
+    const isSpecial = (date: string) => isSpecialDay(date) && !knows(date);
     for (const date of coveredDates(now)) {
       const services = runs(date);
       if (services) days[date] = services;
@@ -82,7 +87,7 @@ export class PackageBuilder {
 }
 
 /** Desde el último día del mes pasado hasta fin del mes que viene: así el paquete no cambia de versión cada día. */
-function coveredDates(now: number): string[] {
+export function coveredDates(now: number): string[] {
   const today = localDate(now);
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(4, 6));

@@ -27,7 +27,7 @@ Expo Go muestra su propio ícono. El de Ya Viene se ve recién en una versión i
 | Sin conexión, API caída | Aviso, y de dónde salen los datos que quedan a la vista |
 | Datos viejos | A los 90 s lo que era en vivo pasa a horario teórico. Si el horario guardado venció, se dice |
 | Sin permiso de ubicación | Cómo permitirla. Favoritos y Buscar siguen funcionando |
-| Sin ómnibus | Se distingue de «no sabemos» y de un día especial sin horario publicado |
+| Sin ómnibus | Se distingue de «no sabemos» y de un día especial sin servicio conocido |
 | Error inesperado | Mensaje con «Reintentar» en lugar de una pantalla en blanco |
 
 Antes, un horario vencido o un día especial podían decir en Inicio que no había ómnibus, cuando en realidad no se sabía.

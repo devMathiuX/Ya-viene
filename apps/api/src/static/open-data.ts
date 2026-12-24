@@ -1,6 +1,9 @@
 import type { LngLat } from "../arrivals/path.ts";
 import { ZipReader } from "../gtfs/zip.ts";
-import { PackageBuilder, weekday, type BuildResult } from "./builder.ts";
+import { DAY_MS, dayStart, localDate, type StaticVariant } from "@ya-viene/shared";
+import { reason } from "../live/collector.ts";
+import { coveredDates, isSpecialDay, PackageBuilder, weekday, type BuildResult } from "./builder.ts";
+import { downloadPublished, TripMatcher, type KnownTrip, type PublishedSchedules } from "./special-days.ts";
 
 /**
  * Datos abiertos de la Intendencia, sin credenciales. `cod_variante` es el `lineVariantId` de la API.
@@ -14,6 +17,8 @@ export interface OpenData {
   timetable: string;
   stops: { id: string; name: string; point: LngLat }[];
   variants: { id: string; line: string; destination: string; shape: LngLat[] }[];
+  /** Horarios de feriados y vísperas, o por qué no se pudieron bajar. */
+  published?: PublishedSchedules | string;
 }
 
 /** La hora describe el día en que sale el viaje, salvo en las filas que se unen más abajo. */
@@ -22,6 +27,10 @@ const WEEKDAY_EARLY = 1;
 const SATURDAY = 2;
 const SUNDAY = 3;
 const MONDAY_EARLY = 4;
+const SATURDAY_EARLY = 5;
+const SUNDAY_EARLY = 6;
+/** Desde acá, un servicio por cada fecha con horario especial publicado. */
+const FIRST_SPECIAL = 7;
 const EARLY_MIN = 4 * 60;
 
 interface Passes {
@@ -29,7 +38,7 @@ interface Passes {
   minutes: number[];
 }
 
-export async function downloadOpenData(fetcher: typeof fetch = fetch): Promise<OpenData> {
+export async function downloadOpenData(now: number, fetcher: typeof fetch = fetch): Promise<OpenData> {
   const get = async (url: string) => {
     const response = await fetcher(url, { signal: AbortSignal.timeout(120_000) });
     if (!response.ok) throw new Error(`Datos abiertos: HTTP ${response.status}`);
@@ -46,7 +55,16 @@ export async function downloadOpenData(fetcher: typeof fetch = fetch): Promise<O
   ]);
   const csv = zip.names().find((name) => name.endsWith(".csv"));
   if (!csv) throw new Error("El horario abierto no trae un CSV");
+  const today = localDate(now);
+  const wanted = new Set(coveredDates(now).filter((date) => date >= today && isSpecialDay(date)));
+  let published: OpenData["published"];
+  if (wanted.size > 0) {
+    const lines = [...new Set(variants.map(({ properties }) => properties.desc_linea.trim()))];
+    // Es un agregado: si falla, los horarios comunes se publican igual.
+    published = await downloadPublished(lines, (date) => wanted.has(date), fetcher).catch(reason);
+  }
   return {
+    ...(published === undefined ? {} : { published }),
     timetable: zip.text(csv)!,
     stops: stops.flatMap(({ geometry, properties: p }) =>
       geometry?.type === "Point" ? [{ id: String(p.cod_ubic_parada), name: p.desc_ubic_parada, point: geometry.coordinates as LngLat }] : []),
@@ -62,6 +80,7 @@ export function buildFromOpenData(source: OpenData, now: number): BuildResult {
   const builder = new PackageBuilder();
   const unknownStops = new Set<string>();
   let lostTrips = 0;
+  const known: { service: number; trip: KnownTrip<StaticVariant> }[] = [];
 
   for (const [id, byDeparture] of trips) {
     const variant = variants.get(id);
@@ -85,12 +104,17 @@ export function buildFromOpenData(source: OpenData, now: number): BuildResult {
     const target = builder.addVariant(id, variant.line, variant.destination, route, variant.shape);
     for (const groups of byDeparture.values()) {
       for (const { service, passes } of joinPasses(groups)) {
-        const known = passes.ordinals.flatMap((ordinal, i) => (position.has(ordinal) ? [i] : []));
-        if (known.length === 0) continue;
-        const first = position.get(passes.ordinals[known[0]!]!)!;
-        const consecutive = known.every((i, n) => position.get(passes.ordinals[i]!) === first + n);
-        if (consecutive) builder.addTrip(target, service, first, known.map((i) => passes.minutes[i]! * 60));
-        else lostTrips++;
+        const located = passes.ordinals.flatMap((ordinal, i) => (position.has(ordinal) ? [i] : []));
+        if (located.length === 0) continue;
+        const first = position.get(passes.ordinals[located[0]!]!)!;
+        const consecutive = located.every((i, n) => position.get(passes.ordinals[i]!) === first + n);
+        if (!consecutive) {
+          lostTrips++;
+          continue;
+        }
+        const times = located.map((i) => passes.minutes[i]! * 60);
+        builder.addTrip(target, service, first, times);
+        known.push({ service, trip: { variant: target, line: variant.line, first, times } });
       }
     }
   }
@@ -98,9 +122,57 @@ export function buildFromOpenData(source: OpenData, now: number): BuildResult {
   const warnings: string[] = [];
   if (unknownStops.size) warnings.push(`${unknownStops.size} paradas sin ubicación publicada`);
   if (lostTrips) warnings.push(`${lostTrips} viajes sin recorrido utilizable`);
-  // La madrugada del lunes tiene horario propio; por eso el servicio común de madrugada es de martes a viernes.
-  const byWeekday = [[WEEKDAY, MONDAY_EARLY], ...Array<number[]>(4).fill([WEEKDAY, WEEKDAY_EARLY]), [SATURDAY], [SUNDAY]];
-  return { data: builder.finish("open-data", now, (date) => byWeekday[weekday(date)]!, () => false), warnings };
+
+  const special = new Map<string, number>();
+  if (typeof source.published === "string") warnings.push(`sin horarios especiales (${source.published})`);
+  else if (source.published && source.published.special.size > 0) {
+    const { published } = source;
+    const matcher = new TripMatcher<StaticVariant>();
+    const of = (...services: number[]) => known.filter(({ service }) => services.includes(service)).map(({ trip }) => trip);
+    matcher.learn(published.weekday, of(WEEKDAY, WEEKDAY_EARLY));
+    matcher.learn(published.sunday, of(SUNDAY, SUNDAY_EARLY));
+    for (const [date, trips] of published.special) {
+      const matched = trips.flatMap((trip) => matcher.match(trip) ?? []);
+      warnings.push(`${date}: ${matched.length} de ${trips.length} viajes del horario especial`);
+      // Con muchos viajes sin reconocer, es más honesto avisar que el horario es aproximado.
+      if (matched.length < trips.length * 0.8) continue;
+      const service = FIRST_SPECIAL + special.size;
+      special.set(date, service);
+      for (const { variant, first, times } of matched) builder.addTrip(variant, service, first, times);
+    }
+  }
+
+  /** Lo que sale desde las 4. */
+  const daytime = (date: string): number[] => {
+    const published = special.get(date);
+    if (published !== undefined) return [published];
+    const estimate = isSpecialDay(date) ? estimateSpecial(date, special) : undefined;
+    return estimate ?? [weekday(date) === 5 ? SATURDAY : weekday(date) === 6 ? SUNDAY : WEEKDAY];
+  };
+  // La madrugada del lunes tiene horario propio; por eso la común es de martes a viernes.
+  const early = [MONDAY_EARLY, ...Array<number>(4).fill(WEEKDAY_EARLY), SATURDAY_EARLY, SUNDAY_EARLY];
+  const runs = (date: string) => {
+    // La madrugada es el final del día de trabajo anterior: un horario especial ya la trae.
+    const yesterday = localDate(dayStart(date) - DAY_MS);
+    const before = daytime(yesterday);
+    // En las noches de las fiestas casi no hay ómnibus.
+    const quiet = before.length === 0 || ["1224", "1231"].includes(yesterday.slice(4));
+    return quiet || before[0]! >= FIRST_SPECIAL ? daytime(date) : [...daytime(date), early[weekday(date)]!];
+  };
+  return { data: builder.finish("open-data", now, runs, (date) => special.has(date)), warnings };
+}
+
+/** Mientras no se publica el horario de un día especial, lo más parecido. `undefined`: el del día de la semana. */
+function estimateSpecial(date: string, special: Map<string, number>): number[] | undefined {
+  const day = date.slice(4);
+  // El 1 de enero y el 1 de mayo casi no hay ómnibus: un horario de domingo sería engañoso.
+  if (day === "0101" || day === "0501") return [];
+  if (day === "1224") return undefined;
+  if (day === "1231") {
+    const christmasEve = special.get(`${date.slice(0, 4)}1224`);
+    return christmasEve === undefined ? undefined : [christmasEve];
+  }
+  return [SUNDAY];
 }
 
 /** Variante -> hora de salida -> tipo de día y marca -> pasadas. */
@@ -155,13 +227,15 @@ function joinPasses(groups: Map<string, Passes>): { service: number; passes: Pas
     return trip;
   };
 
+  const saturdayAt = (first: number) => (first < EARLY_MIN ? SATURDAY_EARLY : SATURDAY);
+  const sundayAt = (first: number) => (first < EARLY_MIN ? SUNDAY_EARLY : SUNDAY);
   // El viaje de un día hábil ya viene entero, así que su cola del sábado ("2S") está repetida.
   const workday = add("1N", (first) => (first < EARLY_MIN ? WEEKDAY_EARLY : WEEKDAY));
-  if (!workday || workday.passes.minutes.at(-1)! < 1440) add("2S", () => SATURDAY);
-  const saturday = add("2N", () => SATURDAY);
-  const sunday = add("3N", () => SUNDAY);
+  if (!workday || workday.passes.minutes.at(-1)! < 1440) add("2S", saturdayAt);
+  const saturday = add("2N", saturdayAt);
+  const sunday = add("3N", sundayAt);
   const sundayTail = sorted.get("3S");
-  if (sundayTail && !attach(saturday, sundayTail)) add("3S", () => SUNDAY);
+  if (sundayTail && !attach(saturday, sundayTail)) add("3S", sundayAt);
   const mondayTail = sorted.get("3*");
   if (mondayTail && !attach(sunday, mondayTail)) add("3*", () => MONDAY_EARLY);
   add("1S", () => WEEKDAY_EARLY);

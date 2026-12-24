@@ -9,7 +9,7 @@ import type { BuildRequest, BuiltPackage } from "./store.ts";
 /** Procesar el horario lleva varios segundos de CPU: va en otro hilo para no frenar las respuestas. */
 async function build(request: BuildRequest): Promise<BuildResult> {
   if (request.gtfs) return buildFromGtfs(Buffer.from(request.gtfs), request.now);
-  const source = await downloadOpenData();
+  const source = await downloadOpenData(request.now);
   const known = new Set(source.stops.map((stop) => stop.id));
   source.stops.push(...request.extraStops.filter((stop) => !known.has(stop.id)));
   return buildFromOpenData(source, request.now);
