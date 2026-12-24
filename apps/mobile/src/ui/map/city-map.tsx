@@ -70,10 +70,14 @@ export function CityMap({ state, camera, padding, onPress }: Props) {
     else if (message.type === "press") onPress(message);
     else if (message.type === "read") {
       const { request, offset, length } = message;
-      readMap(offset, length).then((bytes) => post({ type: "bytes", request, data: toBase64(bytes) }), () => post({ type: "bytes", request, data: null }));
+      readMap(offset, length).then((bytes) => post({ type: "bytes", request, data: toBase64(bytes) }), () => {
+        // Sin el archivo no hay calles: un fondo vacío parecería un mapa roto sin explicación.
+        post({ type: "bytes", request, data: null });
+        setFailed(true);
+      });
     } else {
       console.warn(`Mapa: ${message.reason}`);
-      // Con el mapa ya dibujado, un pedazo que falla no tapa el resto.
+      // Con el mapa ya dibujado, un error suelto no tapa el resto.
       if (!ready) setFailed(true);
     }
   };
