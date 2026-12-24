@@ -1,10 +1,10 @@
-import { useDeferredValue, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { searchIndexOf, useStaticData } from "../data/static";
+import { useDeferredValue, useRef, useState, type ComponentRef, type ReactNode } from "react";
+import { Pressable, StyleSheet, View, type TextInput } from "react-native";
+import { addressIndex } from "../data/address";
+import { stopsIn, useStaticData } from "../data/static";
+import { searchPlaces } from "../lib/address";
 import type { Place } from "../lib/place";
-import { search } from "../lib/search";
-import { FirstDownload } from "./download";
-import { Icon } from "./icon";
+import { Icon, type IconName } from "./icon";
 import { Card, Divider, styles as shared } from "./parts";
 import { SearchField } from "./search-field";
 import { StateMessage } from "./state";
@@ -24,39 +24,50 @@ interface Props {
 export function PlaceSearch({ placeholder = "Calle y número, cruce o lugar", label = placeholder, autoFocus, onPick, children }: Props) {
   const [text, setText] = useState("");
   const query = useDeferredValue(text).trim();
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  const complete = (next: string) => {
+    setText(next);
+    field.current?.focus();
+  };
   return (
     <View style={styles.box}>
-      <SearchField value={text} onChange={setText} label={label} placeholder={placeholder} autoFocus={autoFocus} />
-      {query ? <Results query={query} onPick={onPick} /> : children}
+      <SearchField ref={field} value={text} onChange={setText} label={label} placeholder={placeholder} autoFocus={autoFocus} />
+      {query ? <Results query={query} onPick={onPick} onComplete={complete} /> : children}
     </View>
   );
 }
 
-function Results({ query, onPick }: { query: string; onPick: (place: Place) => void }) {
+function Results({ query, onPick, onComplete }: { query: string; onPick: (place: Place) => void; onComplete: (text: string) => void }) {
   const data = useStaticData();
-  const colors = useColors();
-  if (!data) return <FirstDownload />;
-  const places = search(searchIndexOf(data), query).stops.map(({ id, name, lng, lat }): Place => ({ name, detail: `Parada ${id}`, lng, lat }));
-  if (places.length === 0) return <Card><StateMessage icon="search" route="cut" title={`No encontramos «${query}»`}>Revisá cómo está escrito o probá con un cruce de calles.</StateMessage></Card>;
+  const found = searchPlaces(addressIndex(), data ? stopsIn(data) : [], query);
+  if (found.length === 0) return <Card><StateMessage icon="search" route="cut" title={`No encontramos «${query}»`}>Revisá cómo está escrito, o probá con un cruce de calles.</StateMessage></Card>;
   return (
     <View>
-      {places.map((place) => (
-        <View key={`${place.name}/${place.detail}`}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${place.name}. ${place.detail}`} onPress={() => onPick(place)} style={({ pressed }) => [styles.row, pressed && shared.pressed]}>
-            <Icon name="pin" color={colors.muted} />
-            <View style={shared.grow}>
-              <Text kind="strong">{place.name}</Text>
-              <Text kind="small" muted>{place.detail}</Text>
-            </View>
-          </Pressable>
-          <Divider />
-        </View>
-      ))}
+      {found.map((item, i) => item.kind === "place"
+        ? <PlaceRow key={i} icon={item.icon} name={item.place.name} detail={item.place.detail} onPress={() => onPick(item.place)} />
+        // Completa lo escrito y deja seguir con el número o la esquina.
+        : <PlaceRow key={i} icon="route" name={item.name} detail={item.more} onPress={() => onComplete(`${item.name} `)} />)}
     </View>
+  );
+}
+
+export function PlaceRow({ icon, name, detail, onPress }: { icon: IconName; name: string; detail?: string; onPress: () => void }) {
+  const colors = useColors();
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={detail ? `${name}. ${detail}` : name} onPress={onPress} style={({ pressed }) => [styles.row, pressed && shared.pressed]}>
+        <Icon name={icon} color={colors.muted} />
+        <View style={shared.grow}>
+          <Text kind="strong">{name}</Text>
+          {detail ? <Text kind="small" muted>{detail}</Text> : null}
+        </View>
+      </Pressable>
+      <Divider />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   box: { gap: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingVertical: 8 },
 });

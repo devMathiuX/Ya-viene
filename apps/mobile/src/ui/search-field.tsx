@@ -1,5 +1,5 @@
 import { useRouter, type Href } from "expo-router";
-import { useState } from "react";
+import { useState, type ComponentRef, type Ref } from "react";
 import { Pressable, StyleSheet, Text as NativeText, TextInput, View } from "react-native";
 import { Icon } from "./icon";
 import { styles as shared } from "./parts";
@@ -11,17 +11,18 @@ interface Props {
   label: string;
   placeholder: string;
   autoFocus?: boolean;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 }
 
 /** Campo de búsqueda, para ir dentro del cartel amarillo. */
-export function SearchField({ value, onChange, label, placeholder, autoFocus = false }: Props) {
+export function SearchField({ value, onChange, label, placeholder, autoFocus = false, ref }: Props) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
   return (
     <View style={[styles.field, { backgroundColor: colors.surface, borderColor: focused ? ON_BRAND : colors.surface }]}>
       <Icon name="search" size={22} color={colors.muted} />
       <TextInput
-        autoFocus={autoFocus} value={value} onChangeText={onChange} accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.muted}
+        ref={ref} autoFocus={autoFocus} value={value} onChangeText={onChange} accessibilityLabel={label} placeholder={placeholder} placeholderTextColor={colors.muted}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={[styles.input, { color: colors.text }]}
       />

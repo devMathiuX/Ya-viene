@@ -1,4 +1,5 @@
 import { TRIP_FIELDS, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
+import type { PlannerData } from "./planner.ts";
 
 /** Versión del paquete que esta app entiende. */
 const FORMAT = 2;
@@ -8,6 +9,7 @@ export interface Db {
   execAsync(sql: string): Promise<void>;
   runAsync(sql: string, params: (string | number)[]): Promise<unknown>;
   getAllSync<T>(sql: string, params: (string | number)[]): T[];
+  getAllAsync<T>(sql: string, params: (string | number)[]): Promise<T[]>;
 }
 
 export interface Stop {
@@ -142,6 +144,22 @@ export function stopSchedule(db: Db, stopId: string): StopSchedule | undefined {
       days: JSON.parse(meta.days) as StaticPackage["days"], special: JSON.parse(meta.special) as StaticPackage["special"],
     },
   };
+}
+
+/** Toda la red, para calcular trayectos. Cada columna sale de SQLite como un solo texto: pasar 60.000 filas de a una es lento. */
+export async function plannerData(db: Db): Promise<PlannerData> {
+  const lists = await db.getAllAsync<{ idx: number; list: string }>("SELECT variant AS idx, json_group_array(stop) AS list FROM (SELECT variant, stop FROM calls ORDER BY variant, position) GROUP BY variant", []);
+  const stops = new Map(lists.map(({ idx, list }) => [idx, JSON.parse(list) as number[]]));
+  const variants = (await db.getAllAsync<{ idx: number; id: string; line: string; destination: string; trips: string }>("SELECT idx, id, line, destination, trips FROM variants ORDER BY idx", []))
+    .map(({ idx, trips, ...variant }) => ({ ...variant, trips: JSON.parse(trips) as number[], stops: stops.get(idx) ?? [] }));
+  const [profiles] = await db.getAllAsync<{ list: string | null }>("SELECT group_concat(seconds) AS list FROM (SELECT seconds FROM profiles ORDER BY idx)", []);
+  return { stops: allStops(db), variants, profiles: JSON.parse(`[${profiles?.list ?? ""}]`) as number[][] };
+}
+
+/** Qué servicios corren cada día. */
+export function calendarOf(db: Db): Pick<StaticPackage, "days" | "special"> {
+  const [meta] = db.getAllSync<{ days: string; special: string }>("SELECT days, special FROM meta", []);
+  return { days: JSON.parse(meta?.days ?? "{}") as StaticPackage["days"], special: JSON.parse(meta?.special ?? "{}") as StaticPackage["special"] };
 }
 
 /** Primero las numéricas, en orden de número; después las que empiezan con letra. */

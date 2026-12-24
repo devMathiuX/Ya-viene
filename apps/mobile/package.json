@@ -6,7 +6,8 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "map": "node map/build.ts"
+    "map": "node map/build.ts",
+    "places": "node places/build.ts"
   },
   "dependencies": {
     "@expo-google-fonts/barlow": "^0.4.1",

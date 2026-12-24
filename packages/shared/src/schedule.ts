@@ -69,7 +69,7 @@ export function scheduledPasses(data: StaticPackage, variant: StaticVariant, sto
 }
 
 /** ¿Rige un horario especial en ese momento? */
-export function hasSpecialSchedule(data: StaticPackage, at: number): boolean {
+export function hasSpecialSchedule(data: Pick<StaticPackage, "special">, at: number): boolean {
   const date = localDate(at);
   const seconds = (at - dayStart(date)) / 1000;
   const [from, to] = data.special[date] ?? [0, 0];
