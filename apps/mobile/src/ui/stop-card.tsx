@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { ArrivalGroup } from "../lib/board";
-import { ArrivalRow, Card, Divider, styles as shared } from "./parts";
 import { Icon } from "./icon";
+import { ArrivalRow, Card, Divider, styles as shared } from "./parts";
+import { LoadingRows } from "./state";
 import { Text } from "./text";
 import { TOUCH, useColors } from "./theme";
 
@@ -35,13 +36,13 @@ export function StopCard({ stopId, name, detail, groups, now, empty }: Props) {
       {groups?.map((group) => (
         <View key={`${group.next.line}/${group.next.destination}`}>
           <Divider />
-          <ArrivalRow group={group} now={now} />
+          <ArrivalRow group={group} now={now} onPress={() => router.push({ pathname: "/stop/[id]", params: { id: stopId, line: group.next.line } })} />
         </View>
       ))}
       {groups?.length ? null : (
         <>
           <Divider />
-          <Text kind="small" muted style={styles.empty}>{groups ? empty : "Buscando arribos…"}</Text>
+          {groups ? <Text muted style={styles.empty}>{empty}</Text> : <LoadingRows count={2} />}
         </>
       )}
     </Card>

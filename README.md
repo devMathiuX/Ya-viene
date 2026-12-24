@@ -2,7 +2,7 @@
 
 Cuántos minutos faltan para tu ómnibus en Montevideo. No es una app oficial.
 
-Estado: fase 3, mapa. Ver [docs/mapa.md](docs/mapa.md), [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
+Estado: fase 3. Ver [docs/pulido.md](docs/pulido.md), [docs/mapa.md](docs/mapa.md), [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
 
 ## Requisitos
 

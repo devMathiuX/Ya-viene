@@ -6,8 +6,9 @@ import { splitDestination } from "../../lib/format";
 import { directionsOf, stopsOf } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
 import { Icon } from "../../ui/icon";
-import { Button, Chip } from "../../ui/parts";
+import { Button, Card, Chip } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
+import { StateMessage } from "../../ui/state";
 import { StopLink } from "../../ui/stop-link";
 import { Text } from "../../ui/text";
 import { useColors } from "../../ui/theme";
@@ -28,7 +29,7 @@ export default function Line() {
   return (
     <Screen title={direction ? `A ${splitDestination(direction.destination).place}` : `Línea ${line}`}>
       <Stack.Screen options={{ title: `Línea ${line}` }} />
-      {!data ? <FirstDownload /> : !direction ? <Text muted>No encontramos la línea {line}.</Text> : (
+      {!data ? <FirstDownload /> : !direction ? <Card><StateMessage icon="search" route="cut" title="No encontramos la línea" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`La línea ${line} no figura en los datos de la Intendencia.`}</StateMessage></Card> : (
         <>
           <Text kind="heading" accessibilityRole="header">¿Hacia dónde vas?</Text>
           <View style={styles.chips}>

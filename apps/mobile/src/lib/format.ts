@@ -1,5 +1,6 @@
 import type { Arrival } from "@ya-viene/shared";
-import type { ArrivalGroup } from "./board.ts";
+import { isExpired, type ArrivalGroup, type Board } from "./board.ts";
+import type { StopSchedule } from "./static-db.ts";
 
 export interface Wait {
   /** Lo que se ve grande. */
@@ -38,4 +39,34 @@ export function splitDestination(destination: string): { place: string; via: str
 export function describeGroup({ next, later }: ArrivalGroup, now: number): string {
   const describe = ({ type, arrivalAt }: Arrival) => `${formatWait(arrivalAt, now).spoken}, ${type === "live" ? "en vivo" : "horario teórico"}`;
   return [`Línea ${next.line} a ${next.destination}, ${describe(next)}`, ...later.map((arrival) => `Después, ${describe(arrival)}`)].join(". ");
+}
+
+/** Por qué no se ven datos en vivo, o `undefined` si todo anda bien. */
+export function describeProblem(connection: "ok" | "offline" | "down", board: Board | undefined): string | undefined {
+  // Con el horario vencido o en un día especial puede no haber nada para mostrar.
+  const shown = !board || board.arrivals.length === 0 ? "" : board.source === "server" ? " Ves los últimos datos que llegaron." : " Ves el horario teórico guardado en el teléfono.";
+  if (connection === "offline") return `Sin conexión.${shown}`;
+  if (connection === "down") return `El servidor no responde.${shown}`;
+  if (board?.source === "server" && board.withoutLive) return board.special ? "Sin datos en vivo por ahora." : "Sin datos en vivo. Ves el horario teórico.";
+  return undefined;
+}
+
+export interface EmptyReason {
+  kind: "none" | "unknown" | "expired" | "special";
+  title: string;
+  detail: string;
+}
+
+/** Qué decir cuando no hay ningún arribo. No saber no es lo mismo que «no hay ómnibus». */
+export function describeEmpty(board: Board | undefined, schedule: StopSchedule | undefined, now: number, line?: string): EmptyReason {
+  if (!board) return { kind: "unknown", title: "Sin datos por ahora", detail: "No pudimos averiguar qué ómnibus vienen." };
+  if (board.source === "phone" && schedule && isExpired(schedule, now)) {
+    return { kind: "expired", title: "Horarios vencidos", detail: "Los horarios guardados ya no sirven para hoy. Conectate para bajar los nuevos." };
+  }
+  const which = line ? ` de la línea ${line}` : "";
+  if (board.special) {
+    return board.withoutLive ? { kind: "special", title: "Sin datos por ahora", detail: "Hoy no hay horario publicado y no tenemos datos en vivo." }
+      : { kind: "special", title: "Sin ómnibus en vivo", detail: `No hay ómnibus${which} en vivo en camino, y hoy no hay horario publicado.` };
+  }
+  return { kind: "none", title: "Sin ómnibus por ahora", detail: `No hay ómnibus${which} en las próximas 3 horas.` };
 }

@@ -1,12 +1,13 @@
 import type { Arrival } from "@ya-viene/shared";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text as NativeText, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text as NativeText, View } from "react-native";
 import type { ArrivalGroup, Board } from "../lib/board";
 import type { Connection } from "../data/connection";
-import { describeGroup, formatWait, splitDestination } from "../lib/format";
+import { describeGroup, describeProblem, formatWait, splitDestination } from "../lib/format";
 import { Icon, type IconName } from "./icon";
+import { useBreath, useChangeStyle } from "./motion";
 import { Text } from "./text";
-import { BRAND, FONT, ON_BRAND, TOUCH, useColors } from "./theme";
+import { BRAND, FONT, ON_BRAND, TOUCH, useColors, useLargeText } from "./theme";
 
 /** El cartel del ómnibus. `tall` ocupa el alto de la fila. */
 export function LineBadge({ line, tall = false }: { line: string; tall?: boolean }) {
@@ -29,27 +30,56 @@ export function TypeTag({ live }: { live: boolean }) {
 }
 
 /** Una línea hacia un destino: el próximo bien grande y los que siguen en chico. */
-export function ArrivalRow({ group, now }: { group: ArrivalGroup; now: number }) {
+export function ArrivalRow({ group, now, onPress }: { group: ArrivalGroup; now: number; onPress?: () => void }) {
   const colors = useColors();
+  const large = useLargeText();
   const { next, later } = group;
   const live = next.type === "live";
   const wait = formatWait(next.arrivalAt, now);
   const tone = live ? colors.live : colors.muted;
+  const change = useChangeStyle(wait.value);
   const { place, via } = splitDestination(next.destination);
-  return (
-    <View style={styles.row} accessible accessibilityLabel={describeGroup(group, now)}>
-      <LineBadge line={next.line} tall />
-      <View style={styles.middle}>
-        <Text kind="strong" numberOfLines={2}>{place}</Text>
-        {via ? <Text kind="small" muted numberOfLines={1}>{via}</Text> : null}
+  const waiting = live && wait.value === "Ya" ? <Arriving /> : (
+    <View style={styles.wait}>
+      <Animated.View style={[styles.count, change]}>
+        <NativeText style={[wait.value.length > 2 ? styles.time : styles.minutes, { color: tone }]} maxFontSizeMultiplier={1.3}>{wait.value}</NativeText>
+        {wait.unit ? <Text kind="strong" style={{ color: tone }}>{wait.unit}</Text> : null}
+      </Animated.View>
+      <TypeTag live={live} />
+    </View>
+  );
+  const content = (
+    <>
+      <LineBadge line={next.line} tall={!large} />
+      {large ? waiting : null}
+      <View style={[styles.middle, large && styles.below]}>
+        <Text kind="strong" numberOfLines={large ? undefined : 2}>{place}</Text>
+        {via ? <Text kind="small" muted numberOfLines={large ? undefined : 1}>{via}</Text> : null}
         {later.length > 0 ? <Later arrivals={later} now={now} /> : null}
       </View>
-      <View style={styles.wait}>
-        <View style={styles.count}>
-          <NativeText style={[wait.value.length > 2 ? styles.time : styles.minutes, { color: tone }]} maxFontSizeMultiplier={1.3}>{wait.value}</NativeText>
-          {wait.unit ? <Text kind="strong" style={{ color: tone }}>{wait.unit}</Text> : null}
-        </View>
-        <TypeTag live={live} />
+      {large ? null : waiting}
+    </>
+  );
+  const style = [styles.row, large && styles.rowLarge];
+  const label = describeGroup(group, now);
+  if (!onPress) return <View style={style} accessible accessibilityLabel={label}>{content}</View>;
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [style, pressed && styles.pressed]}>
+      {content}
+    </Pressable>
+  );
+}
+
+/** El ómnibus está llegando: es el único arribo con relleno, para que se vea de lejos. */
+function Arriving() {
+  const colors = useColors();
+  const breath = useBreath(0.35);
+  return (
+    <View style={[styles.arriving, { backgroundColor: colors.live }]}>
+      <NativeText style={[styles.arrivingText, { color: colors.onLive }]} maxFontSizeMultiplier={1.3}>Ya</NativeText>
+      <View style={styles.type}>
+        <Animated.View style={breath}><Icon name="live" size={14} color={colors.onLive} /></Animated.View>
+        <Text kind="small" style={{ color: colors.onLive }}>En vivo</Text>
       </View>
     </View>
   );
@@ -79,7 +109,7 @@ function Later({ arrivals, now }: { arrivals: Arrival[]; now: number }) {
 
 export function Card({ children }: { children: ReactNode }) {
   const colors = useColors();
-  return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.edge }]}>{children}</View>;
+  return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.edge, boxShadow: colors.shadow }]}>{children}</View>;
 }
 
 export function Divider() {
@@ -92,7 +122,7 @@ export function Button({ label, onPress, icon, quiet = false }: { label: string;
   return (
     <Pressable
       accessibilityRole="button" onPress={onPress}
-      style={({ pressed }) => [styles.button, quiet ? { borderWidth: 1.5, borderColor: colors.border } : { backgroundColor: BRAND }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.button, quiet ? { borderWidth: 1.5, borderColor: colors.border } : { backgroundColor: BRAND }, pressed && styles.shrink]}
     >
       {icon}
       <NativeText style={[styles.buttonText, { color: quiet ? colors.text : ON_BRAND }]}>{label}</NativeText>
@@ -105,7 +135,7 @@ export function Chip({ label, selected, onPress, accessibilityLabel }: { label: 
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ selected }} onPress={onPress}
-      style={({ pressed }) => [styles.chip, { backgroundColor: selected ? BRAND : colors.surface, borderColor: selected ? BRAND : colors.border }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.chip, { backgroundColor: selected ? BRAND : colors.surface, borderColor: selected ? BRAND : colors.border }, pressed && styles.shrink]}
     >
       <Text kind="strong" style={selected ? { color: ON_BRAND } : undefined}>{label}</Text>
     </Pressable>
@@ -116,7 +146,7 @@ export function Notice({ icon, children }: { icon: IconName; children: ReactNode
   const colors = useColors();
   return (
     <View style={[styles.notice, { backgroundColor: colors.surface, borderColor: colors.edge }]} accessibilityRole="alert">
-      <Icon name={icon} size={20} color={colors.muted} />
+      <Icon name={icon} size={20} color={colors.text} />
       <Text kind="small" style={styles.grow}>{children}</Text>
     </View>
   );
@@ -124,13 +154,11 @@ export function Notice({ icon, children }: { icon: IconName; children: ReactNode
 
 /** Explica por qué no hay datos en vivo. Si todo anda bien, no ocupa lugar. */
 export function StatusNotices({ connection, board }: { connection: Connection; board: Board | undefined }) {
-  const fromPhone = board?.source !== "server";
+  const problem = describeProblem(connection, board);
   return (
     <>
       {board?.simulated ? <Notice icon="alert">Datos de prueba: estos ómnibus son simulados.</Notice> : null}
-      {connection === "offline" ? <Notice icon="alert">{fromPhone ? "Sin conexión. Ves el horario teórico guardado en el teléfono." : "Sin conexión. Ves los últimos datos que llegaron."}</Notice>
-        : connection === "down" && fromPhone ? <Notice icon="alert">El servidor no responde. Ves el horario teórico guardado en el teléfono.</Notice>
-        : board && !fromPhone && board.withoutLive ? <Notice icon="clock">Sin datos en vivo. Ves el horario teórico.</Notice> : null}
+      {problem ? <Notice icon={connection === "offline" ? "offline" : connection === "down" ? "alert" : "clock"}>{problem}</Notice> : null}
       {board?.special ? <Notice icon="info">Hoy rige un horario especial que no está publicado. Puede haber menos ómnibus.</Notice> : null}
     </>
   );
@@ -139,14 +167,19 @@ export function StatusNotices({ connection, board }: { connection: Connection; b
 export const styles = StyleSheet.create({
   grow: { flex: 1 },
   pressed: { opacity: 0.65 },
+  shrink: { opacity: 0.85, transform: [{ scale: 0.96 }] },
   badge: { minWidth: 64, minHeight: 44, paddingHorizontal: 8, borderRadius: 8, backgroundColor: BRAND, alignItems: "center", justifyContent: "center" },
   badgeTall: { width: 68, alignSelf: "stretch", minHeight: 60, borderRadius: 10 },
   badgeText: { fontFamily: FONT.bold, fontSize: 26, lineHeight: 30, color: ON_BRAND, textAlign: "center", fontVariant: ["tabular-nums"] },
   badgeLong: { fontSize: 20, lineHeight: 23 },
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12 },
+  rowLarge: { flexWrap: "wrap", justifyContent: "space-between" },
   middle: { flex: 1, gap: 2 },
+  below: { flexBasis: "100%" },
   type: { flexDirection: "row", alignItems: "center", gap: 4 },
   wait: { alignItems: "flex-end" },
+  arriving: { alignItems: "center", borderRadius: 10, paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6 },
+  arrivingText: { fontFamily: FONT.bold, fontSize: 34, lineHeight: 36 },
   count: { flexDirection: "row", alignItems: "baseline", gap: 4 },
   minutes: { fontFamily: FONT.bold, fontSize: 46, lineHeight: 48, fontVariant: ["tabular-nums"] },
   time: { fontFamily: FONT.bold, fontSize: 32, lineHeight: 40, fontVariant: ["tabular-nums"] },

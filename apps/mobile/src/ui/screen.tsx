@@ -5,6 +5,8 @@ import { BRAND, FONT, ON_BRAND } from "./theme";
 
 interface SignProps {
   title: string;
+  /** Va a la izquierda del título. */
+  mark?: ReactNode;
   /** Va a la derecha del título. */
   aside?: ReactNode;
   /** Va debajo del título, dentro del cartel. */
@@ -19,13 +21,16 @@ interface Props extends SignProps {
 }
 
 /** El cartel amarillo, como el del frente del ómnibus. */
-export function Sign({ title, aside, sign, tab = false }: SignProps) {
+export function Sign({ title, mark, aside, sign, tab = false }: SignProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.sign, { paddingTop: tab ? insets.top + 14 : 0 }]}>
       <View style={styles.inner}>
         <View style={styles.heading}>
-          <NativeText accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={1.4}>{title}</NativeText>
+          <View style={styles.name}>
+            {mark}
+            <NativeText accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={1.4}>{title}</NativeText>
+          </View>
           {aside}
         </View>
         {sign}
@@ -55,7 +60,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   sign: { backgroundColor: BRAND, paddingBottom: 16 },
   inner: { paddingHorizontal: 16, width: "100%", maxWidth: 640, alignSelf: "center" },
-  heading: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
+  heading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  name: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   title: { flexShrink: 1, fontFamily: FONT.bold, fontSize: 32, lineHeight: 36, color: ON_BRAND },
   content: { gap: 12, paddingTop: 16 },
 });
