@@ -7,7 +7,7 @@ import { useConnection, type Connection } from "../../data/connection";
 import { useLocation } from "../../data/location";
 import { searchIndexOf, stopsIn, useStaticData, type StaticData } from "../../data/static";
 import { useVehicles } from "../../data/vehicles";
-import { splitDestination } from "../../lib/format";
+import { featuresOf, splitDestination } from "../../lib/format";
 import type { MapState } from "../../lib/map-messages";
 import { directionThrough, isInCity, toPairs } from "../../lib/map-view";
 import { search } from "../../lib/search";
@@ -16,7 +16,7 @@ import { describeAge, type LiveBuses } from "../../lib/vehicles";
 import { FirstDownload } from "../../ui/download";
 import { Icon } from "../../ui/icon";
 import { CityMap, type Camera } from "../../ui/map/city-map";
-import { Button, Card, Chip, LineBadge, styles as shared } from "../../ui/parts";
+import { Button, Card, Chip, Features, LineBadge, styles as shared } from "../../ui/parts";
 import { Screen, Sign } from "../../ui/screen";
 import { SearchField } from "../../ui/search-field";
 import { Text } from "../../ui/text";
@@ -134,7 +134,10 @@ function LineMap({ data }: { data: StaticData }) {
           <Card>
             <View style={styles.panel}>
               {bus && live ? (
-                <Row icon={<Icon name="live" size={22} color={colors.live} />} title={`Línea ${line} a ${bus.destination}`} detail={`${describeAge(bus.at, live.now)}${live.simulated ? " · simulado" : ""}`} />
+                <>
+                  <Row icon={<Icon name="live" size={22} color={colors.live} />} title={`Línea ${line} a ${bus.destination}`} detail={`${describeAge(bus.at, live.now)}${live.simulated ? " · simulado" : ""}`} />
+                  <Features named features={featuresOf([bus])} />
+                </>
               ) : problem ? <Text muted>{problem}</Text> : stop ? (
                 <>
                   <View>

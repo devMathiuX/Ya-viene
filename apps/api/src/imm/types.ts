@@ -1,3 +1,5 @@
+import type { BusFeature } from "@ya-viene/shared";
+
 export interface GeoPoint {
   type: "Point";
   /** [longitud, latitud] */
@@ -14,6 +16,12 @@ export interface Vehicle {
   frecuency?: string;
   destination?: string;
   subsystemId?: number;
+  /** "PISO BAJO", "PLATAFORMA ELEVADORA", "COMÚN" o "Sin datos". */
+  access?: string;
+  /** "Aire Acondicionado" o "Sin datos". El nombre está escrito así en la API. */
+  thermalConfort?: string;
+  /** "Cero emisiones", "Bajas emisiones", "Euro V", "Euro III" o "Sin datos". */
+  emissions?: string;
 }
 
 export interface UpcomingBus {
@@ -38,6 +46,18 @@ export interface BusStop {
   street1?: string;
   street2?: string;
   location: GeoPoint;
+}
+
+/** Solo lo que la API afirma. "Sin datos", "COMÚN" o un valor desconocido no agregan nada. */
+export function busFeatures({ access, thermalConfort, emissions }: Vehicle): BusFeature[] {
+  const is = (value: unknown, expected: string) => typeof value === "string" && value.trim().toLowerCase() === expected;
+  const features: BusFeature[] = [];
+  // En Montevideo, los ómnibus sin emisiones son los eléctricos.
+  if (is(emissions, "cero emisiones")) features.push("electric");
+  if (is(thermalConfort, "aire acondicionado")) features.push("air");
+  if (is(access, "piso bajo")) features.push("low_floor");
+  if (is(access, "plataforma elevadora")) features.push("lift");
+  return features;
 }
 
 /** `/buses` responde "bus:50:680" y `upcomingbuses`, "50:680". */

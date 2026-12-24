@@ -7,12 +7,12 @@ import { toggle, useFavorites } from "../../data/favorites";
 import { scheduleOf, useStaticData } from "../../data/static";
 import { groupArrivals, onlyLines } from "../../lib/board";
 import { isFavorite } from "../../lib/favorites";
-import { describeEmpty, formatTime } from "../../lib/format";
+import { describeEmpty, featuresOf, formatTime } from "../../lib/format";
 import { directionThrough } from "../../lib/map-view";
 import { compareLines, findStop, linesAt } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
 import { Icon } from "../../ui/icon";
-import { ArrivalRow, Button, Card, Chip, Divider, StatusNotices } from "../../ui/parts";
+import { ArrivalRow, Button, Card, Chip, Divider, Features, StatusNotices } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
 import { LoadingRows, StateMessage } from "../../ui/state";
 import { Text } from "../../ui/text";
@@ -33,6 +33,7 @@ export default function StopScreen() {
   const name = (data && findStop(data.db, id)?.name) ?? favorites.find(({ stopId }) => stopId === id)?.stopName;
   const lines = [...new Set([...(data ? linesAt(data.db, id) : []), ...(board?.arrivals.map(({ line }) => line) ?? [])])].sort(compareLines);
   const arrivals = board && onlyLines(board.arrivals, filter ? [filter] : undefined);
+  const groups = arrivals && groupArrivals(arrivals);
   const saved = isFavorite(favorites, id);
   const empty = describeEmpty(board, scheduleOf(data, id), now, filter);
 
@@ -83,7 +84,7 @@ export default function StopScreen() {
             </View>
           ) : null}
           <Card>
-            {arrivals && groupArrivals(arrivals).map((group, i) => (
+            {groups?.map((group, i) => (
               <View key={`${group.next.line}/${group.next.destination}`}>
                 {i > 0 ? <Divider /> : null}
                 <ArrivalRow group={group} now={board!.now} />
@@ -98,6 +99,7 @@ export default function StopScreen() {
               </StateMessage>
             )}
           </Card>
+          <Features named features={featuresOf(groups?.map(({ next }) => next) ?? [])} />
         </>
       )}
       {data && name ? (

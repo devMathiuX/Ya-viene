@@ -1,9 +1,9 @@
-import type { Arrival } from "@ya-viene/shared";
+import type { Arrival, BusFeature } from "@ya-viene/shared";
 import type { ReactNode } from "react";
 import { Animated, Pressable, StyleSheet, Text as NativeText, View } from "react-native";
 import type { ArrivalGroup, Board } from "../lib/board";
 import type { Connection } from "../data/connection";
-import { describeGroup, describeProblem, formatWait, splitDestination } from "../lib/format";
+import { describeGroup, describeProblem, featureName, featuresOf, formatWait, splitDestination } from "../lib/format";
 import { Icon, type IconName } from "./icon";
 import { useBreath, useChangeStyle } from "./motion";
 import { Text } from "./text";
@@ -25,6 +25,24 @@ export function TypeTag({ live }: { live: boolean }) {
     <View style={styles.type}>
       <Icon name={live ? "live" : "clock"} size={14} color={tone} />
       <Text kind="small" style={{ color: tone }}>{live ? "En vivo" : "Horario"}</Text>
+    </View>
+  );
+}
+
+const FEATURE_ICONS: Record<BusFeature, IconName> = { electric: "electric", air: "air", low_floor: "lowFloor", lift: "lift" };
+
+/** Qué tiene el ómnibus. Sin nombres, el significado va en otro lado: la etiqueta de la fila o las referencias. */
+export function Features({ features, named = false }: { features: BusFeature[]; named?: boolean }) {
+  const colors = useColors();
+  if (features.length === 0) return null;
+  return (
+    <View style={[styles.features, named && styles.featuresNamed]}>
+      {features.map((feature) => (
+        <View key={feature} style={styles.type}>
+          <Icon name={FEATURE_ICONS[feature]} size={18} color={colors.muted} />
+          {named ? <Text kind="small" muted>{featureName(feature)}</Text> : null}
+        </View>
+      ))}
     </View>
   );
 }
@@ -55,6 +73,7 @@ export function ArrivalRow({ group, now, onPress }: { group: ArrivalGroup; now: 
       <View style={[styles.middle, large && styles.below]}>
         <Text kind="strong" numberOfLines={large ? undefined : 2}>{place}</Text>
         {via ? <Text kind="small" muted numberOfLines={large ? undefined : 1}>{via}</Text> : null}
+        <Features features={featuresOf([next])} />
         {later.length > 0 ? <Later arrivals={later} now={now} /> : null}
       </View>
       {large ? null : waiting}
@@ -177,6 +196,8 @@ export const styles = StyleSheet.create({
   middle: { flex: 1, gap: 2 },
   below: { flexBasis: "100%" },
   type: { flexDirection: "row", alignItems: "center", gap: 4 },
+  features: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingVertical: 2 },
+  featuresNamed: { columnGap: 14, rowGap: 4 },
   wait: { alignItems: "flex-end" },
   arriving: { alignItems: "center", borderRadius: 10, paddingHorizontal: 10, paddingTop: 4, paddingBottom: 6 },
   arrivingText: { fontFamily: FONT.bold, fontSize: 34, lineHeight: 36 },

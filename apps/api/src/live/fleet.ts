@@ -1,7 +1,8 @@
+import type { BusFeature } from "@ya-viene/shared";
 import { estimateEta, MAX_POSITION_AGE_MS, PASSED_TOLERANCE_M, type Fix } from "../arrivals/estimate.ts";
 import { locateBus, type LngLat } from "../arrivals/path.ts";
 import { departureTime } from "../gtfs/calendar.ts";
-import { busKey, parseTimestamp, type Vehicle } from "../imm/types.ts";
+import { busFeatures, busKey, parseTimestamp, type Vehicle } from "../imm/types.ts";
 import type { MatchedTrip, Network } from "../static/network.ts";
 
 const SAME_TRIP_GAP_MS = 10 * 60_000;
@@ -24,6 +25,7 @@ export interface Tracked {
   departure: string | undefined;
   fixes: Fix[];
   trip: MatchedTrip | undefined;
+  features: BusFeature[];
 }
 
 /** Última posición conocida de cada ómnibus. Vive en memoria. */
@@ -83,7 +85,7 @@ export class Fleet {
     } else {
       if (previous) this.#forget(previous);
       bus = {
-        id, variantId, position, at, line: String(vehicle.line), departure: vehicle.frecuency, fixes: [],
+        id, variantId, position, at, line: String(vehicle.line), departure: vehicle.frecuency, fixes: [], features: busFeatures(vehicle),
         trip: network.matchTrip(variantId, departureTime(vehicle.frecuency, now)),
       };
       this.#byId.set(id, bus);

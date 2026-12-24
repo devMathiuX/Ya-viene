@@ -28,6 +28,8 @@ La prueba de carga usa los horarios reales y **ómnibus simulados**: mide el con
 | `GET /v1/static/version` | Versión, tamaño y ruta del paquete de paradas, recorridos y horarios (unos 540 KB comprimido) |
 | `GET /health` | Antigüedad de los datos, llamadas del último minuto, diferencia con la Intendencia y latencia |
 
+Los ómnibus en vivo llevan `features` cuando `/buses` informa algo: `electric` (`emissions` «Cero emisiones»), `air` (`thermalConfort` «Aire Acondicionado»), `low_floor` y `lift` (`access` «PISO BAJO» y «PLATAFORMA ELEVADORA»). «Sin datos», «COMÚN» y «Bajas emisiones» no agregan nada: sin dato no se afirma que falte. No gasta llamadas extra.
+
 Los tipos están en `packages/shared`, junto con el cálculo de horarios teóricos, para que la app haga la misma cuenta sin conexión.
 
 ## Decisiones

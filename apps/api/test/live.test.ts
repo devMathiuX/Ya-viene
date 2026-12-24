@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ImmClient } from "../src/imm/client.ts";
-import { stopArrivals } from "../src/live/board.ts";
+import { busFeatures } from "../src/imm/types.ts";
+import { lineVehicles, stopArrivals } from "../src/live/board.ts";
 import { backoffMs, Collector } from "../src/live/collector.ts";
 import { Fleet } from "../src/live/fleet.ts";
 import { Network } from "../src/static/network.ts";
@@ -68,6 +69,26 @@ test("estado de los datos en vivo, última parada y parada inexistente", () => {
   assert.equal(stopArrivals(network, fleet, "103", T + 91_000)!.live, "stale");
   assert.deepEqual(board(fleet, "104", T), []);
   assert.equal(stopArrivals(network, fleet, "999", T), undefined);
+});
+
+test("muestra solo las características que la API afirma", () => {
+  const bus = vehicle(1112, T);
+  const features = (access: string, thermalConfort: string, emissions: string) => busFeatures({ ...bus, access, thermalConfort, emissions });
+  assert.deepEqual(features("PISO BAJO", "Aire Acondicionado", "Cero emisiones"), ["electric", "air", "low_floor"]);
+  assert.deepEqual(features("PLATAFORMA ELEVADORA", "Sin datos", "Bajas emisiones"), ["lift"]);
+  assert.deepEqual(features("COMÚN", "Sin datos", "Euro III"), []);
+  assert.deepEqual(features("Sin datos", "Sin datos", "Sin datos"), []);
+  assert.deepEqual(busFeatures(bus), []);
+});
+
+test("las características van con el ómnibus en vivo y no con el horario teórico", () => {
+  const fleet = new Fleet();
+  fleet.update(network, [{ ...vehicle(1112, T), access: "PISO BAJO", thermalConfort: "Aire Acondicionado" }], T);
+  assert.deepEqual(stopArrivals(network, fleet, "103", T)!.arrivals.map(({ type, features }) => [type, features]), [["live", ["air", "low_floor"]], ["scheduled", undefined]]);
+  assert.deepEqual(lineVehicles(network, fleet, "158", T)!.vehicles[0]!.features, ["air", "low_floor"]);
+  const plain = new Fleet();
+  plain.update(network, [vehicle(1112, T)], T);
+  assert.equal("features" in stopArrivals(network, plain, "103", T)!.arrivals[0]!, false);
 });
 
 test("avisa cuando rige un horario especial", () => {

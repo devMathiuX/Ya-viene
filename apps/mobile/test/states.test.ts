@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DAY_MS, type Arrival } from "@ya-viene/shared";
+import { DAY_MS, type Arrival, type BusFeature } from "@ya-viene/shared";
 import { resolveBoard, type Board } from "../src/lib/board.ts";
-import { describeEmpty, describeProblem } from "../src/lib/format.ts";
+import { describeEmpty, describeGroup, describeProblem, featuresOf } from "../src/lib/format.ts";
 import { stopSchedule } from "../src/lib/static-db.ts";
 import { at, loadedDb, reply } from "./helpers.ts";
 
@@ -11,6 +11,16 @@ const schedule = stopSchedule(await loadedDb(), "103")!;
 const live: Arrival = { type: "live", line: "103", variantId: "1", destination: "Aduana", arrivalAt: NOW + 240_000, vehicleId: "7", positionAt: NOW - 10_000 };
 const server = (changes: Partial<Board> = {}): Board => ({ ...resolveBoard({ response: reply(NOW, [live]), receivedAt: NOW }, schedule, NOW)!, ...changes });
 const phone = (now: number) => resolveBoard(undefined, schedule, now)!;
+
+test("el lector de pantalla dice qué tiene el ómnibus", () => {
+  const next: Arrival = { ...live, features: ["low_floor", "electric"] };
+  assert.equal(describeGroup({ next, later: [] }, NOW), "Línea 103 a Aduana, en 4 minutos, en vivo. Eléctrico. Piso bajo");
+  assert.equal(describeGroup({ next: live, later: [] }, NOW), "Línea 103 a Aduana, en 4 minutos, en vivo");
+});
+
+test("junta las características sin repetir e ignora las que no conoce", () => {
+  assert.deepEqual(featuresOf([{ features: ["lift", "air"] }, {}, { features: ["air", "wifi" as BusFeature] }]), ["air", "lift"]);
+});
 
 test("con datos en vivo no hay nada que avisar", () => {
   assert.equal(describeProblem("ok", server()), undefined);

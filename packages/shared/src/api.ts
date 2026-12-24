@@ -12,6 +12,9 @@ export type LiveStatus = "ok" | "stale" | "off";
 /** Ese día rige un horario especial que la fuente no publica: puede faltar servicio o no haber dato teórico. */
 export type Notice = "special_schedule";
 
+/** Lo que se sabe que tiene un ómnibus: eléctrico, aire acondicionado, piso bajo o plataforma elevadora. */
+export type BusFeature = "electric" | "air" | "low_floor" | "lift";
+
 export interface Arrival {
   type: ArrivalType;
   line: string;
@@ -21,6 +24,8 @@ export interface Arrival {
   /** Solo en vivo: ómnibus y hora de la posición usada. */
   vehicleId?: string;
   positionAt?: number;
+  /** Solo en vivo. Si algo falta, el ómnibus no lo tiene o la fuente no lo informa: no se puede distinguir. */
+  features?: BusFeature[];
 }
 
 export interface StopArrivals {
@@ -43,6 +48,7 @@ export interface LineVehicle {
   /** [longitud, latitud] */
   position: [number, number];
   at: number;
+  features?: BusFeature[];
 }
 
 export interface LineVehicles {

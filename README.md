@@ -27,6 +27,7 @@
 |---|---|
 | **En vivo** | Sale de la posición del ómnibus en la calle |
 | **Horario** | Es la hora teórica: el ómnibus puede pasar antes o después |
+| **Íconos** | Si el ómnibus en vivo es eléctrico o tiene aire acondicionado, piso bajo o plataforma elevadora. Si falta uno, puede que no lo tenga o que no esté informado |
 
 Si no hay dato, la app te lo dice. En algunos feriados el horario cambia y no está publicado: esos días se ven solo los ómnibus en vivo.
 
