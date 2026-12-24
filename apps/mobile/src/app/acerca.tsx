@@ -2,13 +2,13 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, View } from "react-native";
-import { FEATURES } from "../../lib/format";
-import { Icon } from "../../ui/icon";
-import { Logo } from "../../ui/logo";
-import { Card, Divider, Features, TypeTag, styles as shared } from "../../ui/parts";
-import { Screen } from "../../ui/screen";
-import { Text } from "../../ui/text";
-import { useColors } from "../../ui/theme";
+import { FEATURES } from "../lib/format";
+import { Icon } from "../ui/icon";
+import { Logo } from "../ui/logo";
+import { Card, Divider, Features, TypeTag, styles as shared } from "../ui/parts";
+import { Screen } from "../ui/screen";
+import { Text } from "../ui/text";
+import { useColors } from "../ui/theme";
 
 const SOURCE_URL = "https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm";
 const OSM_URL = "https://www.openstreetmap.org/copyright";
@@ -16,7 +16,7 @@ const OSM_URL = "https://www.openstreetmap.org/copyright";
 export default function About() {
   const router = useRouter();
   return (
-    <Screen tab title="Acerca de">
+    <Screen title="Acerca de">
       <Card>
         <View style={styles.intro}>
           <Logo size={64} />

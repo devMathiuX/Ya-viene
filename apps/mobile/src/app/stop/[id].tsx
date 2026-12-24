@@ -1,10 +1,11 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useBoard, useNow } from "../../data/arrivals";
 import { useConnection } from "../../data/connection";
 import { toggle, useFavorites } from "../../data/favorites";
 import { scheduleOf, useStaticData } from "../../data/static";
+import { rememberStop } from "../../data/trips";
 import { groupArrivals, onlyLines } from "../../lib/board";
 import { isFavorite } from "../../lib/favorites";
 import { describeEmpty, featuresOf, formatTime } from "../../lib/format";
@@ -36,6 +37,10 @@ export default function StopScreen() {
   const groups = arrivals && groupArrivals(arrivals);
   const saved = isFavorite(favorites, id);
   const empty = describeEmpty(board, scheduleOf(data, id), now, filter);
+
+  useEffect(() => {
+    if (name) rememberStop(id, name);
+  }, [id, name]);
 
   if (data && !name && !board && !loading) {
     return <Screen title={`Parada ${id}`}><Stack.Screen options={{ title: `Parada ${id}` }} /><Card><StateMessage icon="search" route="cut" title="No encontramos la parada" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`La parada ${id} no figura en los datos de la Intendencia.`}</StateMessage></Card></Screen>;

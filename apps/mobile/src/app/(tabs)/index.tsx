@@ -1,36 +1,61 @@
 import { useRouter } from "expo-router";
-import { Linking, StyleSheet, Text as NativeText } from "react-native";
+import { Linking, Pressable, StyleSheet } from "react-native";
 import { useBoard, useNow } from "../../data/arrivals";
 import { useConnection } from "../../data/connection";
 import { useFavorites } from "../../data/favorites";
 import { useLocation } from "../../data/location";
 import { scheduleOf, stopsIn, useStaticData, type StaticData } from "../../data/static";
+import { useStopVisits, useTrips } from "../../data/trips";
 import { groupArrivals, onlyLines, resolveBoard } from "../../lib/board";
 import type { Favorite } from "../../lib/favorites";
-import { describeEmpty, formatDistance, formatTime } from "../../lib/format";
+import { describeEmpty, formatDistance } from "../../lib/format";
 import { nearestStops, type Point } from "../../lib/geo";
+import { mostViewed, splitTrips } from "../../lib/history";
 import { FirstDownload } from "../../ui/download";
-import { Button, Card, StatusNotices } from "../../ui/parts";
-import { Logo } from "../../ui/logo";
+import { Button, Card, StatusNotices, styles as shared } from "../../ui/parts";
+import { Places } from "../../ui/places";
 import { Screen } from "../../ui/screen";
+import { SearchLink } from "../../ui/search-field";
 import { LoadingRows, StateMessage } from "../../ui/state";
 import { StopCard } from "../../ui/stop-card";
 import { Text } from "../../ui/text";
-import { FONT, ON_BRAND } from "../../ui/theme";
+import { TOUCH } from "../../ui/theme";
+import { Trips } from "../../ui/trips";
 
+const TRIPS = 3;
 const FAVORITE_ROWS = 3;
+const VIEWED_STOPS = 3;
 const NEARBY_STOPS = 5;
-const NEARBY_ROWS = 2;
+/** Filas de una parada que muestra solo el horario. */
+const SCHEDULE_ROWS = 2;
 
+/** Arriba, a dónde ir; abajo, cuándo pasa el ómnibus. */
 export default function Home() {
   const now = useNow();
+  const router = useRouter();
   const data = useStaticData();
   const favorites = useFavorites();
+  const { frequent, recent } = splitTrips(useTrips(), TRIPS);
+  const favoriteIds = favorites.map(({ stopId }) => stopId);
+  const viewed = mostViewed(useStopVisits(), favoriteIds, VIEWED_STOPS);
   return (
-    <Screen tab title="Ya Viene" mark={<Logo size={38} />} aside={<NativeText style={styles.clock} maxFontSizeMultiplier={1.4}>{formatTime(now)}</NativeText>}>
+    <Screen tab sign={<SearchLink label="¿A dónde vas?" href="/destino" />}>
+      <Trips title="Viajes frecuentes" trips={frequent} />
+      <Places />
+      <Trips title="Últimos viajes" trips={recent} />
       {favorites.length > 0 ? <Favorites favorites={favorites} now={now} /> : null}
-      {data && favorites.length === 0 ? <FirstSteps /> : null}
-      {data ? <Nearby data={data} now={now} hidden={favorites.map(({ stopId }) => stopId)} /> : <FirstDownload />}
+      {data && viewed.length > 0 ? (
+        <>
+          <Text kind="heading" accessibilityRole="header" style={styles.section}>Las paradas que más mirás</Text>
+          <ScheduleHint />
+          {viewed.map(({ stopId, stopName }) => <ScheduleCard key={stopId} data={data} stopId={stopId} name={stopName} detail={`Parada ${stopId}`} now={now} />)}
+        </>
+      ) : null}
+      {data && favorites.length + viewed.length === 0 ? <FirstSteps /> : null}
+      {data ? <Nearby data={data} now={now} hidden={[...favoriteIds, ...viewed.map(({ stopId }) => stopId)]} /> : <FirstDownload />}
+      <Pressable accessibilityRole="link" onPress={() => router.push("/acerca")} style={({ pressed }) => [styles.about, pressed && shared.pressed]}>
+        <Text kind="small" muted>Acerca de y privacidad</Text>
+      </Pressable>
     </Screen>
   );
 }
@@ -41,7 +66,7 @@ function Favorites({ favorites, now }: { favorites: Favorite[]; now: number }) {
   return (
     <>
       <StatusNotices connection={useConnection()} board={board} />
-      <Text kind="heading" accessibilityRole="header">Favoritos</Text>
+      <Text kind="heading" accessibilityRole="header" style={styles.section}>Paradas favoritas</Text>
       {favorites.map((favorite) => <FavoriteCard key={favorite.stopId} favorite={favorite} now={now} />)}
     </>
   );
@@ -94,19 +119,27 @@ function NearbyStops({ data, now, hidden, point }: { data: StaticData; now: numb
   if (nearest.length === 0) return <Text muted>No hay paradas a menos de 1,5 km. Buscá una por línea, número o cruce.</Text>;
   return (
     <>
-      <Text kind="small" muted>Horario teórico. Tocá una parada para verla en vivo.</Text>
-      {nearest.map(({ stop, meters }) => {
-        const schedule = scheduleOf(data, stop.id);
-        const board = resolveBoard(undefined, schedule, now);
-        return (
-          <StopCard
-            key={stop.id} stopId={stop.id} name={stop.name} detail={`Parada ${stop.id} · a ${formatDistance(meters)}`}
-            groups={board ? groupArrivals(board.arrivals).slice(0, NEARBY_ROWS) : []} now={now}
-            empty={board?.special ? "Hoy no hay horario publicado. Tocá para ver si hay ómnibus en vivo." : describeEmpty(board, schedule, now).detail}
-          />
-        );
-      })}
+      <ScheduleHint />
+      {nearest.map(({ stop, meters }) => (
+        <ScheduleCard key={stop.id} data={data} stopId={stop.id} name={stop.name} detail={`Parada ${stop.id} · a ${formatDistance(meters)}`} now={now} />
+      ))}
     </>
+  );
+}
+
+function ScheduleHint() {
+  return <Text kind="small" muted>Horario teórico. Tocá una parada para verla en vivo.</Text>;
+}
+
+/** Una parada con el horario guardado en el teléfono, sin consultar al servidor. */
+function ScheduleCard({ data, stopId, name, detail, now }: { data: StaticData; stopId: string; name: string; detail: string; now: number }) {
+  const schedule = scheduleOf(data, stopId);
+  const board = resolveBoard(undefined, schedule, now);
+  return (
+    <StopCard
+      stopId={stopId} name={name} detail={detail} now={now} groups={board ? groupArrivals(board.arrivals).slice(0, SCHEDULE_ROWS) : []}
+      empty={board?.special ? "Hoy no hay horario publicado. Tocá para ver si hay ómnibus en vivo." : describeEmpty(board, schedule, now).detail}
+    />
   );
 }
 
@@ -122,6 +155,6 @@ function FirstSteps() {
 }
 
 const styles = StyleSheet.create({
-  clock: { fontFamily: FONT.semibold, fontSize: 24, lineHeight: 30, color: ON_BRAND, fontVariant: ["tabular-nums"] },
   section: { marginTop: 16 },
+  about: { alignSelf: "center", minHeight: TOUCH, justifyContent: "center", paddingHorizontal: 16, marginTop: 8 },
 });

@@ -27,7 +27,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: "Inicio", tabBarLabel: label("Inicio"), tabBarIcon: icon("home") }} />
       <Tabs.Screen name="mapa" options={{ title: "Mapa", tabBarLabel: label("Mapa"), tabBarIcon: icon("map") }} />
       <Tabs.Screen name="buscar" options={{ title: "Buscar", tabBarLabel: label("Buscar"), tabBarIcon: icon("search") }} />
-      <Tabs.Screen name="acerca" options={{ title: "Acerca de", tabBarLabel: label("Acerca de"), tabBarIcon: icon("info") }} />
     </Tabs>
   );
 }
