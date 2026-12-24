@@ -1,0 +1,64 @@
+/** Contrato de la API propia. Las horas son milisegundos desde 1970. */
+
+/** `live`: sale de la posición de un ómnibus. `scheduled`: horario teórico. */
+export type ArrivalType = "live" | "scheduled";
+
+/**
+ * `ok`: posiciones al día. `stale`: la última consulta buena tiene más de 90 s.
+ * `off`: el servidor no tiene credenciales o todavía no recibió posiciones.
+ */
+export type LiveStatus = "ok" | "stale" | "off";
+
+/** Ese día rige un horario especial que la fuente no publica: puede faltar servicio o no haber dato teórico. */
+export type Notice = "special_schedule";
+
+export interface Arrival {
+  type: ArrivalType;
+  line: string;
+  variantId: string;
+  destination: string;
+  arrivalAt: number;
+  /** Solo en vivo: ómnibus y hora de la posición usada. */
+  vehicleId?: string;
+  positionAt?: number;
+}
+
+export interface StopArrivals {
+  stopId: string;
+  /** Hora del servidor. Sirve para corregir un teléfono con la hora mal puesta. */
+  generatedAt: number;
+  /** Última actualización de las posiciones; `null` si nunca hubo. */
+  updatedAt: number | null;
+  live: LiveStatus;
+  notice?: Notice;
+  /** Los datos vienen del simulador. Nunca aparece en producción. */
+  simulated?: true;
+  arrivals: Arrival[];
+}
+
+export interface LineVehicle {
+  id: string;
+  variantId: string;
+  destination: string;
+  /** [longitud, latitud] */
+  position: [number, number];
+  at: number;
+}
+
+export interface LineVehicles {
+  line: string;
+  generatedAt: number;
+  updatedAt: number | null;
+  live: LiveStatus;
+  simulated?: true;
+  vehicles: LineVehicle[];
+}
+
+export interface StaticVersion {
+  version: string;
+  /** Ruta de descarga, relativa al servidor. */
+  path: string;
+  /** Tamaño comprimido. */
+  bytes: number;
+  generatedAt: number;
+}

@@ -10,12 +10,14 @@
     "packages/*"
   ],
   "scripts": {
+    "start": "node apps/api/src/main.ts",
     "test": "node --test \"apps/api/test/*.test.ts\"",
-    "typecheck": "tsc -p apps/api --noEmit",
+    "typecheck": "tsc -p apps/api",
     "fase0:probar": "node apps/api/src/fase0/probar.ts",
     "fase0:gtfs": "node apps/api/src/fase0/gtfs.ts",
     "fase0:registrar": "node apps/api/src/fase0/registrar.ts",
-    "fase0:analizar": "node apps/api/src/fase0/analizar.ts"
+    "fase0:analizar": "node apps/api/src/fase0/analizar.ts",
+    "carga": "node apps/api/src/sim/carga.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
