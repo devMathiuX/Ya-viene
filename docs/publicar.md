@@ -59,11 +59,11 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub compila los dos archivos y los publica en Releases. Si falta la firma o la dirección del servidor, se detiene y lo dice.
+GitHub compila los dos archivos y los publica en Releases. Tarda poco más de media hora. Si falta la firma o la dirección del servidor, se detiene y lo dice.
 
 Para una prueba sin publicar: Actions > Compilar > Run workflow. Sin la firma cargada sale un APK marcado como `prueba`, que no hay que distribuir.
 
-Compilar es gratis en un repositorio público. En uno privado, el plan gratuito de GitHub [incluye US$ 12 por mes](https://docs.github.com/en/billing/concepts/product-billing/github-actions) y el IPA gasta US$ 0,062 por minuto. Sin tarjeta cargada, al terminarse el crédito las compilaciones se bloquean y no se cobra nada.
+Compilar es gratis en un repositorio público. En uno privado, el plan gratuito de GitHub [incluye US$ 12 por mes](https://docs.github.com/en/billing/concepts/product-billing/github-actions) y cada versión gasta unos US$ 0,60. Sin tarjeta cargada, al terminarse el crédito las compilaciones se bloquean y no se cobra nada.
 
 ## Verificación de Google
 
