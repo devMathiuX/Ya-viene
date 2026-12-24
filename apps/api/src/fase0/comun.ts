@@ -18,12 +18,7 @@ export function save(name: string, data: string | Buffer): string {
   return path;
 }
 
-/** Percentil por rango más cercano; `undefined` sin datos. */
-export function percentile(values: number[], p: number): number | undefined {
-  if (values.length === 0) return undefined;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.max(0, Math.ceil((p / 100) * sorted.length) - 1)];
-}
+export { percentile } from "../stats.ts";
 
 export function stamp(ms = Date.now()): string {
   return new Date(ms).toISOString().slice(0, 19).replaceAll(":", "");
