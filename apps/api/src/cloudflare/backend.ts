@@ -12,6 +12,8 @@ export interface Env {
   IMM_CLIENT_SECRET?: string;
   /** Archivo que publica todos los días .github/workflows/horarios.yml. */
   HORARIOS_URL: string;
+  /** Ratos sin consultar a la Intendencia, como `2026-12-28T07:40-03:00/2026-12-28T10:05-03:00`, separados por coma. */
+  PAUSAS?: string;
   /** Solo para probar contra el simulador. */
   IMM_API_BASE?: string;
   IMM_TOKEN_URL?: string;
@@ -31,6 +33,8 @@ const CALIBRATE_MS = 20_000;
 const CHECK_STATIC_MS = 3 * 3_600_000;
 const RETRY_STATIC_MS = 5 * 60_000;
 const WAIT_STATIC_MS = 60_000;
+/** Si la pausa es larga, la alarma igual suena cada tanto. */
+const PAUSED_CHECK_MS = 5 * 60_000;
 /** Cuánto más que la espera hasta la próxima alarma se mantiene el objeto en memoria. */
 const AWAKE_MARGIN_MS = 25_000;
 
@@ -48,6 +52,7 @@ export class Backend {
   readonly #routes: Routes;
   readonly #salt = randomBytes(16);
   readonly #requests = new Map<string, number>();
+  readonly #pauses: { from: number; to: number }[];
   #static: StaticState | undefined;
   #requestsSince = 0;
   #calibratedAt = 0;
@@ -57,6 +62,7 @@ export class Backend {
   constructor(state: DurableState, env: Env, options: { clock?: Clock; fetch?: typeof fetch } = {}) {
     this.#storage = state.storage;
     this.#env = env;
+    this.#pauses = parsePauses(env.PAUSAS);
     const clock = (this.#clock = options.clock ?? systemClock);
     // Cloudflare rechaza `fetch` si se lo llama como método de otro objeto.
     const fetcher = (this.#fetch = options.fetch ?? ((input, init) => fetch(input, init)));
@@ -70,6 +76,7 @@ export class Backend {
     this.#collector = client && new Collector({ client, fleet: this.#fleet, clock, log, network: () => this.#static?.network });
     this.#routes = new Routes({
       state: () => this.#static, fleet: this.#fleet, collector: this.#collector, clock, simulated: Boolean(env.IMM_API_BASE),
+      paused: (now) => this.#pause(now) !== undefined,
     });
     const saved = this.#storage.kv.get("static") as Uint8Array<ArrayBuffer> | undefined;
     if (saved) {
@@ -92,6 +99,12 @@ export class Backend {
     let wait = RETRY_STATIC_MS;
     try {
       await this.#refreshStatic();
+      const now = this.#clock.now();
+      const pause = this.#pause(now);
+      if (pause) {
+        wait = Math.min(pause.to - now, PAUSED_CHECK_MS);
+        return;
+      }
       if (this.#collector) wait = this.#static ? await this.#collector.poll() : WAIT_STATIC_MS;
       if (this.#collector && this.#clock.now() - this.#calibratedAt >= CALIBRATE_MS) {
         this.#calibratedAt = this.#clock.now();
@@ -108,6 +121,10 @@ export class Backend {
       this.#awake = setTimeout(() => {}, wait + AWAKE_MARGIN_MS);
       (this.#awake as { unref?: () => void }).unref?.();
     }
+  }
+
+  #pause(now: number) {
+    return this.#pauses.find(({ from, to }) => now >= from && now < to);
   }
 
   #answer(path: string, ip: string): Reply {
@@ -158,6 +175,14 @@ export class Backend {
     this.#fleet.clear();
     this.#routes.clearCache();
   }
+}
+
+function parsePauses(text = ""): { from: number; to: number }[] {
+  return text.split(",").filter((item) => item.trim()).map((item) => {
+    const [from = NaN, to = NaN] = item.split("/").map((date) => Date.parse(date.trim()));
+    if (!(from < to)) throw new Error(`PAUSAS tiene un rango que no se entiende: ${item}`);
+    return { from, to };
+  });
 }
 
 function versionOf(gzip: Uint8Array): string {

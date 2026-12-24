@@ -24,6 +24,8 @@ export interface RoutesOptions {
   simulated: boolean;
   /** Milisegundos de las últimas respuestas de arribos, si el servidor los puede medir. */
   latencies?: number[];
+  /** ¿Se dejaron de consultar las posiciones a propósito? */
+  paused?: (now: number) => boolean;
 }
 
 /** Las respuestas de la API propia, sin depender del servidor que las entrega. */
@@ -67,7 +69,7 @@ export class Routes {
   }
 
   health(): Reply {
-    const { fleet, collector, simulated, latencies = [] } = this.#o;
+    const { fleet, collector, simulated, latencies = [], paused = () => false } = this.#o;
     const state = this.#o.state();
     const now = this.#o.clock.now();
     const live = liveStatus(fleet, now);
@@ -78,6 +80,7 @@ export class Routes {
       status: !state ? "starting" : collector && live !== "ok" ? "degraded" : "ok",
       simulated,
       live,
+      paused: paused(now),
       positionsAgeS: fleet.updatedAt === null ? null : Math.round((now - fleet.updatedAt) / 1000),
       consecutiveFailures: collector?.failures ?? 0,
       externalCallsLastMinute: collector?.limiter.used() ?? 0,
