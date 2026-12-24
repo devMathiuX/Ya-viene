@@ -16,6 +16,7 @@ Actualizado el 24/12/2026. Es la parte del mapa de la fase 3.
 - La página del mapa tiene bloqueado el acceso a internet (`Content-Security-Policy`). La app le pasa los datos.
 - Las letras del mapa se dibujan en el teléfono con Barlow. No hace falta bajar tipografías.
 - El nivel de detalle guardado llega a 14; más cerca se agranda el mismo dibujo. Con el nivel 15 el archivo pesaría 11 MB.
+- El archivo del mapa se lee entero a la memoria. `File.open()` lo abre también para escribir, y eso falla en un iPhone porque los archivos de la app son de solo lectura: se veía el fondo sin las calles.
 - Un ómnibus sale del mapa cuando su posición tiene más de 90 s, igual que en los arribos.
 
 ## Renovar los datos de las calles
