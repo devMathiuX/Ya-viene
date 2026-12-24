@@ -2,7 +2,9 @@
 
 Cuántos minutos faltan para tu ómnibus en Montevideo. No es una app oficial.
 
-Estado: fase 3. Ver [docs/pulido.md](docs/pulido.md), [docs/mapa.md](docs/mapa.md), [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
+Para instalarla en el teléfono, ver [docs/instalar.md](docs/instalar.md). Para publicar una versión, [docs/publicar.md](docs/publicar.md).
+
+Cómo está hecha: [docs/pulido.md](docs/pulido.md), [docs/mapa.md](docs/mapa.md), [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
 
 ## Requisitos
 

@@ -1,0 +1,31 @@
+# Alojamiento del backend en Fly.io. Los pasos están en docs/publicar.md.
+app = "ya-viene"
+primary_region = "iad"
+swap_size_mb = 512
+
+[env]
+  # Fly.io escribe siempre esta cabecera. X-Forwarded-For termina en una IP de la app, igual para todos.
+  CLIENT_IP_HEADER = "fly-client-ip"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Una sola máquina, siempre prendida: el límite de la Intendencia es por cuenta.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 500
+    hard_limit = 1000
+
+  [[http_service.checks]]
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "90s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

@@ -43,7 +43,8 @@ export default function About() {
       </Section>
       <Section title="De dónde salen los datos">
         <View style={styles.block}>
-          <Text>De los datos abiertos y la API de Transporte Público de la Intendencia de Montevideo. Los horarios se publican con la Licencia de Datos Abiertos de Uruguay (DAG-UY).</Text>
+          <Text>De la Intendencia de Montevideo: la API de Transporte Público y el conjunto de datos «Horarios de ómnibus urbanos, por parada», con la Licencia de Datos Abiertos – Uruguay.</Text>
+          <Text>No los mostramos tal cual: los combinamos y calculamos con ellos los minutos que faltan.</Text>
         </View>
         <Divider />
         <LinkRow label="Ver la fuente de los datos" onPress={() => void Linking.openURL(SOURCE_URL)} />

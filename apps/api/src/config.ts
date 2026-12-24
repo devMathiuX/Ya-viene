@@ -11,6 +11,8 @@ export interface Config {
   requestsPerMinute: number;
   /** IP o redes (separadas por coma) de los proxies propios. Vacío: se ignora `X-Forwarded-For`. */
   trustProxy: string;
+  /** Cabecera con la IP de la persona, para alojamientos donde siempre la escribe su propio proxy. Vacío: no se usa. */
+  clientIpHeader: string;
 }
 
 export function configFromEnv(env = process.env): Config {
@@ -23,6 +25,7 @@ export function configFromEnv(env = process.env): Config {
     tokenUrl: env.IMM_TOKEN_URL || TOKEN_URLS.manual,
     requestsPerMinute: integer(env, "REQUESTS_PER_MINUTE", 300),
     trustProxy: env.TRUST_PROXY || "",
+    clientIpHeader: (env.CLIENT_IP_HEADER || "").toLowerCase(),
   };
 }
 

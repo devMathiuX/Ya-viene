@@ -24,7 +24,7 @@ async function setup(options: Partial<Config> = {}, data: StaticPackage | null =
   const logs: string[] = [];
   const app = await createApp({
     port: 0, host: "", dataDir, credentials: { clientId: "id", clientSecret: SECRET }, apiBase: API_BASE, tokenUrl: "http://127.0.0.1:1/token",
-    requestsPerMinute: 1_000, trustProxy: "", ...options,
+    requestsPerMinute: 1_000, trustProxy: "", clientIpHeader: "", ...options,
   }, { clock, log: (message) => logs.push(message) });
   app.store.load();
   return { app, clock, logs };
@@ -85,6 +85,19 @@ test("limita por IP, y solo cree en X-Forwarded-For si viene del proxy propio", 
   };
   assert.deepEqual(await ask(""), [200, 200, 429]);
   assert.deepEqual(await ask("127.0.0.1"), [200, 200, 200]);
+});
+
+test("limita por la IP que informa el alojamiento solo si está configurado", async () => {
+  const ask = async (clientIpHeader: string) => {
+    const { app } = await setup({ requestsPerMinute: 2, clientIpHeader });
+    const codes: number[] = [];
+    for (const ip of ["10.0.0.1", "10.0.0.2", "10.0.0.2", "10.0.0.2"]) {
+      codes.push((await app.server.inject({ url: "/v1/static/version", headers: { "fly-client-ip": ip } })).statusCode);
+    }
+    return codes;
+  };
+  assert.deepEqual(await ask(""), [200, 200, 429, 429]);
+  assert.deepEqual(await ask("fly-client-ip"), [200, 200, 200, 429]);
 });
 
 test("ni el secreto ni las IP llegan a los registros ni a las respuestas", async () => {
