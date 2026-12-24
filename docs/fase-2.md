@@ -28,7 +28,6 @@ Se probó en el navegador (Chromium, pantalla de 390 × 844) contra el backend c
 - El paquete se guarda en SQLite, que lee el JSON sin pasarlo por JavaScript. Cada versión va en un archivo nuevo, que reemplaza al anterior recién cuando está completo.
 - Si el reloj del teléfono difiere más de un minuto del servidor, los minutos se cuentan con el del servidor.
 - El permiso de ubicación se pide al tocar el botón, no al abrir la app.
-- La atribución a OpenStreetMap se agrega en la fase 3, con el mapa: hoy no se usan sus datos.
 
 ## Límites conocidos
 

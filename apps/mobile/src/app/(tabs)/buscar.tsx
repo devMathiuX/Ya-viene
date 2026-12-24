@@ -1,39 +1,23 @@
 import { useRouter } from "expo-router";
 import { useDeferredValue, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { searchIndexOf, useStaticData, type StaticData } from "../../data/static";
 import { search } from "../../lib/search";
 import { linesAt } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
-import { Icon } from "../../ui/icon";
 import { LineBadge, styles as shared } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
+import { SearchField } from "../../ui/search-field";
 import { StopLink } from "../../ui/stop-link";
 import { Text } from "../../ui/text";
-import { FONT, ON_BRAND, TOUCH, useColors } from "../../ui/theme";
+import { TOUCH } from "../../ui/theme";
 
 export default function Search() {
-  const colors = useColors();
   const data = useStaticData();
   const [text, setText] = useState("");
-  const [focused, setFocused] = useState(false);
   const query = useDeferredValue(text);
   return (
-    <Screen tab title="Buscar" sign={
-      <View style={[styles.field, { backgroundColor: colors.surface, borderColor: focused ? ON_BRAND : colors.surface }]}>
-        <Icon name="search" size={22} color={colors.muted} />
-        <TextInput
-          value={text} onChangeText={setText} accessibilityLabel="Línea, número de parada o cruce" placeholder="Línea, parada o cruce" placeholderTextColor={colors.muted}
-          onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-          autoCorrect={false} autoCapitalize="none" returnKeyType="search" style={[styles.input, { color: colors.text }]}
-        />
-        {text ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Borrar" onPress={() => setText("")} style={styles.clear}>
-            <Icon name="close" size={20} color={colors.muted} />
-          </Pressable>
-        ) : null}
-      </View>
-    }>
+    <Screen tab title="Buscar" sign={<SearchField value={text} onChange={setText} label="Línea, número de parada o cruce" placeholder="Línea, parada o cruce" />}>
       {!data ? <FirstDownload /> : query.trim() ? <Results data={data} query={query} />
         : <Text muted>Probá con «103», «3991» o «rivera y soca». Funciona sin conexión.</Text>}
     </Screen>
@@ -74,9 +58,6 @@ function Results({ data, query }: { data: StaticData; query: string }) {
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 2, borderRadius: 14, paddingLeft: 14, minHeight: 56, marginTop: 12 },
-  input: { flex: 1, fontFamily: FONT.semibold, fontSize: 18, minHeight: 52, paddingRight: 14, outlineStyle: "solid", outlineWidth: 0 },
-  clear: { width: TOUCH, height: TOUCH, alignItems: "center", justifyContent: "center" },
   lines: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   line: { minHeight: TOUCH, justifyContent: "center" },
 });

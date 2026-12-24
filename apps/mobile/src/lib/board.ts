@@ -5,7 +5,7 @@ import type { StopSchedule } from "./static-db.ts";
 const HORIZON_MS = 3 * 3_600_000;
 const PER_DESTINATION = 3;
 /** Pasado este tiempo, lo que dijo el servidor deja de valer como dato en vivo. */
-const FRESH_MS = 90_000;
+export const FRESH_MS = 90_000;
 /** Diferencia de reloj que se tolera: una menor puede ser demora de la red. */
 const CLOCK_TOLERANCE_MS = 60_000;
 
@@ -31,7 +31,7 @@ export interface Board {
   simulated: boolean;
 }
 
-export function clockOffset({ response, receivedAt }: Received): number {
+export function clockOffset({ response, receivedAt }: { response: { generatedAt: number }; receivedAt: number }): number {
   const offset = response.generatedAt - receivedAt;
   return Math.abs(offset) > CLOCK_TOLERANCE_MS ? offset : 0;
 }

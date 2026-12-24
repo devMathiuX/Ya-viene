@@ -1,14 +1,16 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useStaticData } from "../../data/static";
 import { splitDestination } from "../../lib/format";
 import { directionsOf, stopsOf } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
-import { Chip } from "../../ui/parts";
+import { Icon } from "../../ui/icon";
+import { Button, Chip } from "../../ui/parts";
 import { Screen } from "../../ui/screen";
 import { StopLink } from "../../ui/stop-link";
 import { Text } from "../../ui/text";
+import { useColors } from "../../ui/theme";
 
 /** Una línea puede tener 15 destinos: al principio van los que tienen más viajes. */
 const MAIN_DIRECTIONS = 4;
@@ -16,6 +18,8 @@ const MAIN_DIRECTIONS = 4;
 /** Recorrido de una línea, para encontrar la parada. */
 export default function Line() {
   const { line } = useLocalSearchParams<{ line: string }>();
+  const router = useRouter();
+  const colors = useColors();
   const data = useStaticData();
   const directions = data ? directionsOf(data.db, line) : [];
   const [chosen, setChosen] = useState<string>();
@@ -33,6 +37,10 @@ export default function Line() {
             ))}
             {!showAll && directions.length > MAIN_DIRECTIONS ? <Chip label="Más destinos" selected={false} onPress={() => setShowAll(true)} /> : null}
           </View>
+          <Button
+            quiet label="Ver en el mapa" icon={<Icon name="map" size={20} color={colors.text} />}
+            onPress={() => router.dismissTo({ pathname: "/mapa", params: { line, to: direction.destination, at: String(Date.now()) } })}
+          />
           <Text kind="heading" accessibilityRole="header">Elegí una parada</Text>
           <View>
             {stopsOf(data.db, direction.variantId).map((stop, i, all) => (

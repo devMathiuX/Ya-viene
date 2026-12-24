@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text as NativeText, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BRAND, FONT, ON_BRAND } from "./theme";
 
-interface Props {
+interface SignProps {
   title: string;
   /** Va a la derecha del título. */
   aside?: ReactNode;
@@ -11,24 +11,36 @@ interface Props {
   sign?: ReactNode;
   /** Pantalla de una pestaña: no tiene encabezado del sistema ni barra inferior propia. */
   tab?: boolean;
+}
+
+interface Props extends SignProps {
   children: ReactNode;
   refreshControl?: ComponentProps<typeof ScrollView>["refreshControl"];
 }
 
-/** Un cartel amarillo fijo, como el del frente del ómnibus, y el contenido que se desplaza debajo. */
-export function Screen({ title, aside, sign, tab = false, children, refreshControl }: Props) {
+/** El cartel amarillo, como el del frente del ómnibus. */
+export function Sign({ title, aside, sign, tab = false }: SignProps) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={styles.screen}>
-      <View style={[styles.sign, { paddingTop: tab ? insets.top + 14 : 0 }]}>
-        <View style={styles.inner}>
-          <View style={styles.heading}>
-            <NativeText accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={1.4}>{title}</NativeText>
-            {aside}
-          </View>
-          {sign}
+    <View style={[styles.sign, { paddingTop: tab ? insets.top + 14 : 0 }]}>
+      <View style={styles.inner}>
+        <View style={styles.heading}>
+          <NativeText accessibilityRole="header" style={styles.title} maxFontSizeMultiplier={1.4}>{title}</NativeText>
+          {aside}
         </View>
+        {sign}
       </View>
+    </View>
+  );
+}
+
+/** Un cartel fijo y el contenido que se desplaza debajo. */
+export function Screen({ children, refreshControl, ...sign }: Props) {
+  const insets = useSafeAreaInsets();
+  const { tab = false } = sign;
+  return (
+    <View style={styles.screen}>
+      <Sign {...sign} />
       <ScrollView
         refreshControl={refreshControl} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={[styles.inner, styles.content, { paddingBottom: (tab ? 0 : insets.bottom) + 32 }]}

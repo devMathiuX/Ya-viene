@@ -2,6 +2,7 @@ const { request } = require("node:http");
 const { getDefaultConfig } = require("expo/metro-config");
 
 const config = getDefaultConfig(__dirname);
+config.resolver.assetExts.push("pmtiles");
 
 // Todo lo que sigue es solo para verla en el navegador (`npm run web`), que sirve para probar.
 // SQLite corre como WebAssembly y necesita dos cabeceras.
