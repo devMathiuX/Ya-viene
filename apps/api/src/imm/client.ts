@@ -15,10 +15,13 @@ const TOKEN_MARGIN_MS = 30_000;
 /** Error de la API. Nunca incluye credenciales ni el cuerpo de la respuesta. */
 export class ImmError extends Error {
   readonly status: number | undefined;
-  constructor(message: string, status?: number) {
+  /** Espera pedida por el servidor en `Retry-After`; 0 si no la indicó. */
+  readonly retryAfterMs: number;
+  constructor(message: string, status?: number, retryAfterMs = 0) {
     super(message);
     this.name = "ImmError";
     this.status = status;
+    this.retryAfterMs = retryAfterMs;
   }
 }
 
@@ -34,6 +37,10 @@ export interface ClientOptions {
   clock?: Clock;
   fetch?: typeof fetch;
   random?: () => number;
+  /** Para apuntar al simulador. Por defecto, la API real. */
+  baseUrl?: string;
+  /** Intentos por llamada. El recolector usa 1 porque espera entre rondas por su cuenta. */
+  maxAttempts?: number;
 }
 
 export class ImmClient {
@@ -45,6 +52,8 @@ export class ImmClient {
   readonly #clock: Clock;
   readonly #fetch: typeof fetch;
   readonly #random: () => number;
+  readonly #baseUrl: string;
+  readonly #maxAttempts: number;
   #token: { value: string; renewAt: number } | undefined;
   #pendingToken: Promise<string> | undefined;
 
@@ -55,6 +64,8 @@ export class ImmClient {
     this.tokenUrl = options.tokenUrl ?? TOKEN_URLS.manual;
     this.#fetch = options.fetch ?? fetch;
     this.#random = options.random ?? Math.random;
+    this.#baseUrl = options.baseUrl ?? API_BASE;
+    this.#maxAttempts = options.maxAttempts ?? MAX_ATTEMPTS;
   }
 
   async getJson<T>(path: string, params: Record<string, string | number> = {}): Promise<T> {
@@ -63,7 +74,7 @@ export class ImmClient {
 
   /** GET con token. Reintenta 429, 5xx y fallas de red con espera exponencial y variación aleatoria. */
   async get(path: string, params: Record<string, string | number> = {}): Promise<Response> {
-    const url = new URL(API_BASE + path);
+    const url = new URL(this.#baseUrl + path);
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
     let renewed = false;
     return this.#withRetries(`GET ${path}`, async () => {
@@ -79,7 +90,7 @@ export class ImmClient {
 
   /** Un solo intento y sin token: sirve para ver qué responde la API a un anónimo. */
   async getAnonymous(path: string): Promise<Response> {
-    return this.#send(new URL(API_BASE + path), {});
+    return this.#send(new URL(this.#baseUrl + path), {});
   }
 
   token(): Promise<string> {
@@ -133,14 +144,13 @@ export class ImmClient {
   async #withRetries(label: string, attempt: () => Promise<Response>): Promise<Response> {
     for (let n = 1; ; n++) {
       let failure: ImmError;
-      let retryAfterMs = 0;
       try {
         const response = await attempt();
         if (response.ok) return response;
         await response.body?.cancel();
-        failure = new ImmError(`${label}: HTTP ${response.status}`, response.status);
+        const retryAfterMs = Math.max(0, Number(response.headers.get("retry-after")) * 1000 || 0);
+        failure = new ImmError(`${label}: HTTP ${response.status}`, response.status, retryAfterMs);
         if (response.status !== 429 && response.status < 500) throw failure;
-        retryAfterMs = Math.max(0, Number(response.headers.get("retry-after")) * 1000 || 0);
       } catch (error) {
         if (error instanceof ImmError) {
           if (error.status === undefined || (error.status !== 429 && error.status < 500)) throw error;
@@ -149,9 +159,9 @@ export class ImmClient {
           failure = new ImmError(`${label}: ${networkReason(error)}`);
         }
       }
-      if (n >= MAX_ATTEMPTS) throw failure;
+      if (n >= this.#maxAttempts) throw failure;
       const ceiling = 2_000 * 2 ** (n - 1);
-      await this.#clock.sleep(Math.max(retryAfterMs, ceiling / 2 + (this.#random() * ceiling) / 2));
+      await this.#clock.sleep(Math.max(failure.retryAfterMs, ceiling / 2 + (this.#random() * ceiling) / 2));
     }
   }
 }
