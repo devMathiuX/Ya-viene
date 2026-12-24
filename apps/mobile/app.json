@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Ya Viene",
+    "slug": "ya-viene",
+    "scheme": "yaviene",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0F1B2D",
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      ["expo-splash-screen", { "backgroundColor": "#0F1B2D" }],
+      ["expo-location", { "locationWhenInUsePermission": "Para mostrarte las paradas más cercanas. Tu ubicación no sale del teléfono." }]
+    ],
+    "web": { "output": "single" },
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}

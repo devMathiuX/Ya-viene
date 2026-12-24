@@ -4,3 +4,8 @@ node_modules/
 !.env.example
 /datos/
 *.log
+.expo/
+dist/
+expo-env.d.ts
+/apps/mobile/ios/
+/apps/mobile/android/

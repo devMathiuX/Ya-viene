@@ -2,7 +2,7 @@
 
 Cuántos minutos faltan para tu ómnibus en Montevideo. No es una app oficial.
 
-Estado: fase 1, backend. Ver [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
+Estado: fase 2, app. Ver [docs/fase-2.md](docs/fase-2.md), [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
 
 ## Requisitos
 
@@ -16,6 +16,14 @@ Node.js 22.18 o posterior. Antes de cualquier comando, `npm install`.
 Sin credenciales responde solo horarios teóricos. Para tener arribos en vivo, copiá `.env.example` como `.env` y completá el ID y el secreto de cliente.
 
 Con Docker: `docker build -t ya-viene .` y `docker run -p 8080:8080 --env-file .env -v ya-viene:/datos ya-viene`. Tiene que haber una sola instancia, porque el límite de 10 llamadas por minuto es por cuenta.
+
+## Ver la app
+
+1. Dejá el backend andando con `npm start`.
+2. En otra terminal, `npm run app`.
+3. Instalá Expo Go en el teléfono, conectalo a la misma red wifi que la computadora y escaneá el código QR. En iPhone se escanea con la cámara.
+
+Si el teléfono no llega al backend, permití Node.js en el Firewall de Windows para redes privadas. `npm run app:web` la abre en el navegador.
 
 ## Medir la fase 0
 
