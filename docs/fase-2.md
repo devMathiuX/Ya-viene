@@ -29,6 +29,16 @@ Se probó en el navegador (Chromium, pantalla de 390 × 844) contra el backend c
 - Si el reloj del teléfono difiere más de un minuto del servidor, los minutos se cuentan con el del servidor.
 - El permiso de ubicación se pide al tocar el botón, no al abrir la app.
 
+## Inicio
+
+Rehecho el 24/12/2026 a pedido de mathiux, con Moovit como referencia. No lleva nombre, logo ni hora.
+
+- El orden es: a dónde vas, viajes frecuentes, tus lugares, últimos viajes, paradas favoritas, las que más mirás y las cercanas. «Acerca de» es un enlace al final.
+- Un viaje es frecuente desde la segunda vez. Repetirlo antes de media hora no suma.
+- Lugares, viajes y paradas vistas se guardan solo en el teléfono (`data/places.ts`, `data/trips.ts`). Si un viaje salió de la ubicación actual, esa ubicación no se guarda.
+- Las paradas más vistas muestran el horario teórico, como las cercanas: solo las favoritas consultan al servidor desde el inicio.
+- En iPhone, el color de la hora y la batería lo decide `statusBarStyle` del `Stack`, no `StatusBar`. Sin él quedaban blancas sobre el amarillo en modo oscuro.
+
 ## Límites conocidos
 
 - El 24/12, el 31/12 y los feriados las paradas cercanas aparecen sin horario, porque la fuente no lo publica.

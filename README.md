@@ -5,7 +5,7 @@
 <p align="center">Cuántos minutos faltan para tu ómnibus en Montevideo.<br>Para Android y iPhone. Gratis, sin anuncios y sin registro.</p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="sitio/img/inicio-oscuro.webp"><img src="sitio/img/inicio-claro.webp" alt="Pantalla de inicio, con los minutos que faltan en tus paradas favoritas y en las cercanas" width="270"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="sitio/img/inicio-oscuro.webp"><img src="sitio/img/inicio-claro.webp" alt="Pantalla de inicio, con el buscador, tus viajes, tus lugares y tus paradas favoritas" width="270"></picture>
   &nbsp;&nbsp;&nbsp;
   <picture><source media="(prefers-color-scheme: dark)" srcset="sitio/img/mapa-oscuro.webp"><img src="sitio/img/mapa-claro.webp" alt="Mapa con el recorrido de la línea 103 y sus ómnibus" width="270"></picture>
 </p>
@@ -16,7 +16,8 @@
 
 ## Qué podés hacer
 
-- **Ver cuándo viene.** Guardás tus paradas con la estrella y las ves apenas abrís la app, con los minutos que faltan para cada línea.
+- **Tener a mano lo que más usás.** En el inicio están tus viajes frecuentes, tus lugares (casa, trabajo y los que quieras, con el ícono que elijas) y las paradas que más mirás.
+- **Ver cuándo viene.** Guardás tus paradas con la estrella y las ves en el inicio, con los minutos que faltan para cada línea.
 - **Encontrar una parada.** Por línea, por número de parada, por cruce de calles o mirando las que tenés cerca.
 - **Seguir una línea en el mapa.** Con su recorrido, sus paradas y sus ómnibus en vivo.
 - **Usarla sin internet.** Las paradas y los horarios quedan guardados en el teléfono.
@@ -44,7 +45,8 @@ Los pasos están en la [guía de instalación](docs/instalar.md).
 
 - **Tu ubicación no sale del teléfono.** Se usa ahí mismo para ordenar las paradas cercanas y mostrarte en el mapa.
 - **No sabemos quién sos.** No hay cuentas ni rastreo, y el servidor no guarda tu dirección IP ni qué paradas mirás.
-- **Tus favoritos quedan en tu teléfono.** Para traer sus arribos, la app le pide esas paradas al servidor, sin tu nombre ni un identificador tuyo.
+- **Tus lugares y tus viajes quedan en tu teléfono.** No se envían a ningún lado, y el historial se borra desde la política de privacidad de la app.
+- **Tus favoritos también.** Para traer sus arribos, la app le pide esas paradas al servidor, sin tu nombre ni un identificador tuyo.
 
 ## Preguntas frecuentes
 
