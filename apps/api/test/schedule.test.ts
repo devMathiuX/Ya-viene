@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decodePolyline, encodePolyline, scheduledPasses } from "@ya-viene/shared";
+import { decodePolyline, encodePolyline, hasSpecialSchedule, scheduledPasses } from "@ya-viene/shared";
 import { placeName } from "../src/static/builder.ts";
 import { buildFromGtfs } from "../src/static/gtfs.ts";
 import { buildFromOpenData } from "../src/static/open-data.ts";
@@ -15,13 +15,20 @@ test("un viaje de las 24:10 aparece en la madrugada del día siguiente", () => {
   assert.deepEqual(passes.map((p) => clockTime(p.at)), ["12-29T00:13"]);
 });
 
-test("en un feriado sin horario publicado no hay horario teórico, pero sigue el viaje de la víspera", () => {
-  const data = smallPackage({ "20261224": [0], "20261225": [0] }, { "20261225": 0 });
-  const passes = scheduledPasses(data, data.variants[0]!, 0, local("2026-12-25T00:00:00"), local("2026-12-25T23:59:00"));
-  assert.deepEqual(passes.map((p) => clockTime(p.at)), ["12-25T00:10"]);
-  data.special["20261224"] = 18 * 3600;
-  assert.equal(scheduledPasses(data, data.variants[0]!, 0, local("2026-12-25T00:00:00"), local("2026-12-25T23:59:00")).length, 0);
-  assert.equal(scheduledPasses(data, data.variants[0]!, 0, local("2026-12-24T09:00:00"), local("2026-12-24T23:59:00")).length, 2);
+test("con horario especial no hay teóricos, y sí los hay antes y después", () => {
+  const data = smallPackage({ "20261223": [0], "20261224": [0], "20261225": [0], "20261228": [0] }, { "20261224": [14_400, 108_000], "20261225": [0, 14_400] });
+  const on = (from: string, to: string) => scheduledPasses(data, data.variants[0]!, 0, local(from), local(to)).map((p) => clockTime(p.at));
+  // El viaje de las 24:10 del 23 todavía es horario común; el del 24, no.
+  assert.deepEqual(on("2026-12-24T00:00:00", "2026-12-25T05:00:00"), ["12-24T00:10"]);
+  assert.deepEqual(on("2026-12-25T05:00:00", "2026-12-25T10:15:00"), ["12-25T10:00"]);
+  assert.deepEqual(["2026-12-24T03:59:00", "2026-12-24T04:00:00", "2026-12-25T03:59:00", "2026-12-25T04:00:00"].map((t) => hasSpecialSchedule(data, local(t))), [false, true, true, false]);
+});
+
+test("los días especiales van de las 4 a las 4 y se encadenan", () => {
+  const { data } = openData(["1;8;8000;1;1;800;N", "1;8;8000;2;2;805;N"]);
+  const { special } = data;
+  assert.deepEqual([special["20261224"], special["20261225"], special["20261226"], special["20261227"]], [[14_400, 108_000], [0, 108_000], [0, 14_400], undefined]);
+  assert.deepEqual([special["20261231"], special["20270101"], special["20270102"]], [[14_400, 108_000], [0, 108_000], [0, 14_400]]);
 });
 
 test("una fecha sin dato no inventa servicio", () => {
@@ -104,12 +111,13 @@ test("GTFS: horas mayores a 24, viajes cortos y fin de vigencia", () => {
   // El calendario termina el 31 de diciembre: el 4 de enero no hay dato, aunque sea lunes.
   assert.deepEqual(at(1, "2027-01-04T05:00:00", "2027-01-04T23:00:00"), []);
   assert.equal(data.days["20270104"], undefined);
-  assert.equal(data.special["20261225"], 0);
+  assert.deepEqual(data.special["20261225"], [0, 108_000]);
 });
 
 test("GTFS: calendar_dates manda en un feriado", () => {
   const { data } = buildFromGtfs(gtfs("service_id,date,exception_type\nh,20261225,2\nd,20261225,1\n"), local("2026-12-10T12:00:00"));
-  assert.equal(data.special["20261225"], undefined);
+  // Queda solo la madrugada, que todavía es del 24.
+  assert.deepEqual(data.special["20261225"], [0, 14_400]);
   const passes = scheduledPasses(data, data.variants[0]!, 0, local("2026-12-25T06:00:00"), local("2026-12-25T23:00:00"));
   assert.deepEqual(passes.map((p) => clockTime(p.at)), ["12-25T09:00"]);
 });
