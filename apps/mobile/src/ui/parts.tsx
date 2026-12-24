@@ -128,7 +128,7 @@ export function StatusNotices({ connection, board }: { connection: Connection; b
   return (
     <>
       {board?.simulated ? <Notice icon="alert">Datos de prueba: estos ómnibus son simulados.</Notice> : null}
-      {connection === "offline" ? <Notice icon="alert">Sin conexión. Ves el horario teórico guardado en el teléfono.</Notice>
+      {connection === "offline" ? <Notice icon="alert">{fromPhone ? "Sin conexión. Ves el horario teórico guardado en el teléfono." : "Sin conexión. Ves los últimos datos que llegaron."}</Notice>
         : connection === "down" && fromPhone ? <Notice icon="alert">El servidor no responde. Ves el horario teórico guardado en el teléfono.</Notice>
         : board && !fromPhone && board.withoutLive ? <Notice icon="clock">Sin datos en vivo. Ves el horario teórico.</Notice> : null}
       {board?.special ? <Notice icon="info">Hoy rige un horario especial que no está publicado. Puede haber menos ómnibus.</Notice> : null}
