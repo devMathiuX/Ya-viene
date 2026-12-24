@@ -19,10 +19,10 @@ Medido el 24/12/2026 contra la API real, desde un servidor en la nube. Falta la 
 
 | Fuente | Arribos | Error mediano | Percentil 90 | Hasta 2 minutos |
 |---|---|---|---|---|
-| Cálculo propio | 97 | 0,73 min | 2,23 min | 86 % |
-| `upcomingbuses` | 18 | 1,07 min | 1,99 min | 94 % |
+| Cálculo propio | 102 | 0,74 min | 2,23 min | 86 % |
+| `upcomingbuses` | 19 | 1,22 min | 2,11 min | 89 % |
 
-En los 18 casos que se pueden comparar uno a uno, el error mediano fue 0,43 min con el cálculo propio y 1,07 min con `upcomingbuses`. Los ómnibus llegaron en general un minuto antes de lo que anunció la Intendencia.
+En los 19 casos que se pueden comparar uno a uno, el error mediano fue 0,62 min con el cálculo propio y 1,22 min con `upcomingbuses`. Los ómnibus llegaron en general un minuto antes de lo que anunció la Intendencia.
 
 Es una muestra nocturna, casi sin tránsito y con pocos arribos oficiales. No reemplaza la medición de Reducto, así que el criterio de la fase todavía no está cumplido.
 
