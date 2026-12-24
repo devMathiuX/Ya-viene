@@ -1,6 +1,6 @@
-import type { Arrival } from "@ya-viene/shared";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
+import type { ArrivalGroup } from "../lib/board";
 import { ArrivalRow, Card, Divider, styles as shared } from "./parts";
 import { Icon } from "./icon";
 import { Text } from "./text";
@@ -11,13 +11,13 @@ interface Props {
   name: string;
   detail: string;
   /** `undefined`: todavía no hay datos guardados ni del servidor. */
-  arrivals: Arrival[] | undefined;
+  groups: ArrivalGroup[] | undefined;
   now: number;
   empty: string;
 }
 
 /** Una parada con sus próximos arribos. */
-export function StopCard({ stopId, name, detail, arrivals, now, empty }: Props) {
+export function StopCard({ stopId, name, detail, groups, now, empty }: Props) {
   const colors = useColors();
   const router = useRouter();
   return (
@@ -32,16 +32,16 @@ export function StopCard({ stopId, name, detail, arrivals, now, empty }: Props) 
         </View>
         <Icon name="next" size={20} color={colors.muted} />
       </Pressable>
-      {arrivals?.map((arrival) => (
-        <View key={`${arrival.variantId}/${arrival.vehicleId ?? arrival.arrivalAt}`}>
+      {groups?.map((group) => (
+        <View key={`${group.next.line}/${group.next.destination}`}>
           <Divider />
-          <ArrivalRow arrival={arrival} now={now} />
+          <ArrivalRow group={group} now={now} />
         </View>
       ))}
-      {arrivals?.length ? null : (
+      {groups?.length ? null : (
         <>
           <Divider />
-          <Text kind="small" muted style={styles.empty}>{arrivals ? empty : "Buscando arribos…"}</Text>
+          <Text kind="small" muted style={styles.empty}>{groups ? empty : "Buscando arribos…"}</Text>
         </>
       )}
     </Card>
@@ -49,6 +49,6 @@ export function StopCard({ stopId, name, detail, arrivals, now, empty }: Props) 
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TOUCH, paddingVertical: 10 },
+  head: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: TOUCH, paddingVertical: 12, paddingLeft: 2 },
   empty: { paddingVertical: 14 },
 });

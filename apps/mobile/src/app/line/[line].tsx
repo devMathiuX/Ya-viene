@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useStaticData } from "../../data/static";
+import { splitDestination } from "../../lib/format";
 import { directionsOf, stopsOf } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
 import { Chip } from "../../ui/parts";
@@ -21,7 +22,7 @@ export default function Line() {
   const [showAll, setShowAll] = useState(false);
   const direction = directions.find(({ destination }) => destination === chosen) ?? directions[0];
   return (
-    <Screen>
+    <Screen title={direction ? `A ${splitDestination(direction.destination).place}` : `Línea ${line}`}>
       <Stack.Screen options={{ title: `Línea ${line}` }} />
       {!data ? <FirstDownload /> : !direction ? <Text muted>No encontramos la línea {line}.</Text> : (
         <>
@@ -34,8 +35,8 @@ export default function Line() {
           </View>
           <Text kind="heading" accessibilityRole="header">Elegí una parada</Text>
           <View>
-            {stopsOf(data.db, direction.variantId).map((stop, i) => (
-              <StopLink key={`${i}/${stop.id}`} id={stop.id} name={stop.name} detail={`Parada ${stop.id}`} line={line} />
+            {stopsOf(data.db, direction.variantId).map((stop, i, all) => (
+              <StopLink key={`${i}/${stop.id}`} id={stop.id} name={stop.name} detail={`Parada ${stop.id}`} line={line} route={i === 0 ? "first" : i === all.length - 1 ? "last" : "middle"} />
             ))}
           </View>
         </>

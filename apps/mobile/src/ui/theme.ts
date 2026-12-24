@@ -6,7 +6,9 @@ const dark = {
   text: "#F5F7FA",
   /** Texto secundario y horario teórico. */
   muted: "#A9B6C8",
-  border: "#31445F",
+  border: "#3A4F6D",
+  /** Borde apenas visible de las tarjetas. En claro las separa del fondo. */
+  edge: "#1A2A40",
   live: "#2ED3A3",
 };
 
@@ -17,7 +19,8 @@ const light: Colors = {
   surface: "#FFFFFF",
   text: "#0F1B2D",
   muted: "#526073",
-  border: "#D3DAE3",
+  border: "#C6D0DC",
+  edge: "#E3E8EF",
   live: "#0B7A5B",
 };
 

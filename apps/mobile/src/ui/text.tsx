@@ -12,9 +12,8 @@ export function Text({ kind = "body", muted, style, ...rest }: Props) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: FONT.bold, fontSize: 30, lineHeight: 36 },
-  heading: { fontFamily: FONT.bold, fontSize: 20, lineHeight: 26 },
-  strong: { fontFamily: FONT.semibold, fontSize: 17, lineHeight: 22 },
+  heading: { fontFamily: FONT.bold, fontSize: 22, lineHeight: 28 },
+  strong: { fontFamily: FONT.semibold, fontSize: 18, lineHeight: 22 },
   body: { fontFamily: FONT.medium, fontSize: 16, lineHeight: 23 },
   small: { fontFamily: FONT.medium, fontSize: 14, lineHeight: 19 },
 });

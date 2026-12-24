@@ -1,4 +1,5 @@
 import type { Arrival } from "@ya-viene/shared";
+import type { ArrivalGroup } from "./board.ts";
 
 export interface Wait {
   /** Lo que se ve grande. */
@@ -28,7 +29,13 @@ export function formatDistance(meters: number): string {
   return meters < 1000 ? `${Math.max(10, Math.round(meters / 10) * 10)} m` : `${(meters / 1000).toFixed(1).replace(".", ",")} km`;
 }
 
-export function describeArrival({ line, destination, type, arrivalAt }: Arrival, now: number): string {
-  return `Línea ${line} a ${destination}, ${formatWait(arrivalAt, now).spoken}, ${type === "live" ? "en vivo" : "horario teórico"}`;
+/** «Portones (Por Utu Cerro)» son dos datos: a dónde va y por dónde. */
+export function splitDestination(destination: string): { place: string; via: string | undefined } {
+  const [, place, via] = /^(.+?) \(Por (.+)\)$/.exec(destination) ?? [];
+  return place && via ? { place, via: `Por ${via}` } : { place: destination, via: undefined };
 }
 
+export function describeGroup({ next, later }: ArrivalGroup, now: number): string {
+  const describe = ({ type, arrivalAt }: Arrival) => `${formatWait(arrivalAt, now).spoken}, ${type === "live" ? "en vivo" : "horario teórico"}`;
+  return [`Línea ${next.line} a ${next.destination}, ${describe(next)}`, ...later.map((arrival) => `Después, ${describe(arrival)}`)].join(". ");
+}

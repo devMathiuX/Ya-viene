@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { groupArrivals } from "../src/lib/board.ts";
 import { isFavorite, parseFavorites, toggleFavorite } from "../src/lib/favorites.ts";
-import { describeArrival, formatDistance, formatWait } from "../src/lib/format.ts";
+import { describeGroup, formatDistance, formatWait, splitDestination } from "../src/lib/format.ts";
 import { distanceM, nearestStops } from "../src/lib/geo.ts";
 import { buildIndex, search } from "../src/lib/search.ts";
 import { compareLines } from "../src/lib/static-db.ts";
@@ -32,7 +33,6 @@ test("minutos hacia abajo, y hora del reloj desde los 60", () => {
   assert.deepEqual(formatWait(now + 119_000, now), { value: "1", unit: "min", spoken: "en 1 minuto" });
   assert.equal(formatWait(now + 59.9 * 60_000, now).value, "59");
   assert.equal(formatWait(now + 7 * 3_600_000, now).value, "01:00");
-  assert.equal(describeArrival({ type: "scheduled", line: "103", variantId: "1", destination: "Aduana", arrivalAt: now + 300_000 }, now), "Línea 103 a Aduana, en 5 minutos, horario teórico");
 });
 
 test("paradas cercanas por distancia, sin las que quedan lejos", () => {
@@ -59,4 +59,17 @@ test("favoritos: parada entera o líneas sueltas", () => {
 
 test("orden de líneas", () => {
   assert.deepEqual(["L22", "103", "17", "D10", "L4"].sort(compareLines), ["17", "103", "D10", "L4", "L22"]);
+});
+
+test("una fila por línea y destino, con los que siguen al lado", () => {
+  const now = at("18:00");
+  const arrival = (line: string, destination: string, minutes: number, type: "live" | "scheduled" = "live") => ({ type, line, variantId: "1", destination, arrivalAt: now + minutes * 60_000 });
+  const groups = groupArrivals([arrival("60", "Portones", 5), arrival("60", "Aduana", 6), arrival("60", "Portones", 18, "scheduled"), arrival("17", "Portones", 20)]);
+  assert.deepEqual(groups.map(({ next, later }) => [next.line, next.destination, later.length]), [["60", "Portones", 1], ["60", "Aduana", 0], ["17", "Portones", 0]]);
+  assert.equal(describeGroup(groups[0]!, now), "Línea 60 a Portones, en 5 minutos, en vivo. Después, en 18 minutos, horario teórico");
+});
+
+test("separa el destino de por dónde va", () => {
+  assert.deepEqual(splitDestination("Portones (Por Utu Cerro)"), { place: "Portones", via: "Por Utu Cerro" });
+  assert.deepEqual(splitDestination("Barrio Obrero (Racine)"), { place: "Barrio Obrero (Racine)", via: undefined });
 });

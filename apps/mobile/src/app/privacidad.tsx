@@ -11,7 +11,7 @@ const SECTIONS = [
 
 export default function Privacy() {
   return (
-    <Screen>
+    <Screen title="Tu privacidad">
       {SECTIONS.map(([title, text]) => (
         <Text key={title}>
           <Text kind="heading" accessibilityRole="header">{title}{"\n"}</Text>

@@ -74,3 +74,21 @@ export function isExpired({ data }: StopSchedule, now: number): boolean {
 export function onlyLines(arrivals: Arrival[], lines: readonly string[] | undefined): Arrival[] {
   return lines ? arrivals.filter(({ line }) => lines.includes(line)) : arrivals;
 }
+
+/** Los arribos de una línea al mismo destino: el próximo y los que siguen. */
+export interface ArrivalGroup {
+  next: Arrival;
+  later: Arrival[];
+}
+
+/** Una fila por línea y destino, ordenadas por el próximo que llega. */
+export function groupArrivals(arrivals: Arrival[]): ArrivalGroup[] {
+  const groups = new Map<string, ArrivalGroup>();
+  for (const arrival of arrivals) {
+    const key = `${arrival.line}/${arrival.destination}`;
+    const group = groups.get(key);
+    if (group) group.later.push(arrival);
+    else groups.set(key, { next: arrival, later: [] });
+  }
+  return [...groups.values()];
+}

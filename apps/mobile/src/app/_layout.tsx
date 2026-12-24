@@ -8,7 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { queryClient, watchConnection } from "../data/connection";
 import { useStaticSync } from "../data/static";
-import { BRAND, FONT, useColors, useIsDark } from "../ui/theme";
+import { BRAND, FONT, ON_BRAND, useColors, useIsDark } from "../ui/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -34,8 +34,9 @@ function Screens() {
   const base = isDark ? DarkTheme : DefaultTheme;
   return (
     <ThemeProvider value={{ ...base, colors: { ...base.colors, primary: isDark ? BRAND : colors.text, background: colors.background, card: colors.background, text: colors.text, border: colors.border } }}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerTitleStyle: { fontFamily: FONT.bold, fontSize: 20 }, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", headerTintColor: colors.text }}>
+      {/* Siempre queda sobre el cartel amarillo. */}
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerTitleStyle: { fontFamily: FONT.semibold, fontSize: 18 }, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal", headerTintColor: ON_BRAND, headerStyle: { backgroundColor: BRAND } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="stop/[id]" options={{ title: "Parada" }} />
         <Stack.Screen name="line/[line]" options={{ title: "Línea" }} />
