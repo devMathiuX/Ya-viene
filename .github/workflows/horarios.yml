@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci --omit=dev --workspace @ya-viene/api --include-workspace-root
-      - run: mkdir "$RUNNER_TEMP/rama" && node apps/api/src/static/publish.ts "$RUNNER_TEMP/rama/horarios.json.gz"
+      - run: mkdir "$RUNNER_TEMP/rama" && node apps/api/src/static/publish.ts "$RUNNER_TEMP/rama/horarios.json.gz" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/horarios/horarios.json.gz"
       - name: Publicar en la rama horarios
         env:
           GH_TOKEN: ${{ github.token }}

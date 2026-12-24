@@ -2,6 +2,7 @@ import type { LngLat } from "../arrivals/path.ts";
 import { ZipReader } from "../gtfs/zip.ts";
 import { DAY_MS, dayStart, localDate, type StaticVariant } from "@ya-viene/shared";
 import { reason } from "../live/collector.ts";
+import { download } from "./download.ts";
 import { coveredDates, isSpecialDay, PackageBuilder, weekday, type BuildResult } from "./builder.ts";
 import { downloadPublished, TripMatcher, type KnownTrip, type PublishedSchedules } from "./special-days.ts";
 
@@ -21,6 +22,9 @@ export interface OpenData {
   published?: PublishedSchedules | string;
 }
 
+/** Aviso de que no se pudieron bajar los horarios de feriados y vísperas. */
+export const NO_SPECIAL = "sin horarios especiales";
+
 /** La hora describe el día en que sale el viaje, salvo en las filas que se unen más abajo. */
 const WEEKDAY = 0;
 const WEEKDAY_EARLY = 1;
@@ -39,17 +43,12 @@ interface Passes {
 }
 
 export async function downloadOpenData(now: number, fetcher: typeof fetch = fetch): Promise<OpenData> {
-  const get = async (url: string) => {
-    const response = await fetcher(url, { signal: AbortSignal.timeout(120_000) });
-    if (!response.ok) throw new Error(`Datos abiertos: HTTP ${response.status}`);
-    return response;
-  };
   const layer = async <P>(name: string) => {
-    const body = (await (await get(WFS_URL + name)).json()) as { features: { geometry: { type: string; coordinates: unknown } | null; properties: P }[] };
+    const body = (await download(fetcher, WFS_URL + name, 120_000, (response) => response.json())) as { features: { geometry: { type: string; coordinates: unknown } | null; properties: P }[] };
     return body.features;
   };
   const [zip, stops, variants] = await Promise.all([
-    get(TIMETABLE_URL).then(async (r) => new ZipReader(Buffer.from(await r.arrayBuffer()))),
+    download(fetcher, TIMETABLE_URL, 120_000, async (r) => new ZipReader(Buffer.from(await r.arrayBuffer()))),
     layer<{ cod_ubic_parada: number; desc_ubic_parada: string }>("imm:v_uptu_ubic_paradas_con_horarios_fid"),
     layer<{ cod_variante: number; desc_linea: string; desc_destino: string | null }>("imm:v_uptu_lsv_destinos"),
   ]);
@@ -124,7 +123,7 @@ export function buildFromOpenData(source: OpenData, now: number): BuildResult {
   if (lostTrips) warnings.push(`${lostTrips} viajes sin recorrido utilizable`);
 
   const special = new Map<string, number>();
-  if (typeof source.published === "string") warnings.push(`sin horarios especiales (${source.published})`);
+  if (typeof source.published === "string") warnings.push(`${NO_SPECIAL} (${source.published})`);
   else if (source.published && source.published.special.size > 0) {
     const { published } = source;
     const matcher = new TripMatcher<StaticVariant>();
