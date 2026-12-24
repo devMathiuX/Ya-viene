@@ -13,7 +13,7 @@ export function memoryDb(): Db {
   };
 }
 
-/** Lunes 28/12/2026 hábil, y viernes 1/1/2027 sin horario publicado. */
+/** Lunes 28/12/2026 hábil, jueves 31/12 con horario aproximado y viernes 1/1/2027 sin servicio conocido. */
 export const PACKAGE: StaticPackage = {
   format: 2, source: "open-data", generatedAt: 1,
   stops: [
@@ -28,8 +28,8 @@ export const PACKAGE: StaticPackage = {
     { id: "4", line: "103", destination: "Plaza España", stops: [2, 0], shape: "", trips: [0, 18 * 3600, 0, 1] },
   ],
   profiles: [[120, 180], [600], [240]],
-  days: { "20261228": [0], "20270101": [0] },
-  special: { "20270101": [4 * 3600, 30 * 3600] },
+  days: { "20261228": [0], "20261231": [0], "20270101": [] },
+  special: { "20261231": [4 * 3600, 30 * 3600], "20270101": [4 * 3600, 30 * 3600] },
 };
 
 export async function loadedDb(data: StaticPackage = PACKAGE): Promise<Db> {

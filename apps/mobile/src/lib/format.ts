@@ -56,11 +56,11 @@ export function describeGroup({ next, later }: ArrivalGroup, now: number): strin
 
 /** Por qué no se ven datos en vivo, o `undefined` si todo anda bien. */
 export function describeProblem(connection: "ok" | "offline" | "down", board: Board | undefined): string | undefined {
-  // Con el horario vencido o en un día especial puede no haber nada para mostrar.
+  // Con el horario vencido o en un día especial sin servicio conocido puede no haber nada para mostrar.
   const shown = !board || board.arrivals.length === 0 ? "" : board.source === "server" ? " Ves los últimos datos que llegaron." : " Ves el horario teórico guardado en el teléfono.";
   if (connection === "offline") return `Sin conexión.${shown}`;
   if (connection === "down") return `El servidor no responde.${shown}`;
-  if (board?.source === "server" && board.withoutLive) return board.special ? "Sin datos en vivo por ahora." : "Sin datos en vivo. Ves el horario teórico.";
+  if (board?.source === "server" && board.withoutLive) return board.arrivals.length === 0 ? "Sin datos en vivo por ahora." : "Sin datos en vivo. Ves el horario teórico.";
   return undefined;
 }
 
