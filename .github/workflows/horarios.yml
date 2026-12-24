@@ -1,0 +1,50 @@
+name: Horarios
+
+# Arma los horarios con los datos abiertos de la Intendencia y los deja en la rama `horarios`. El servidor los toma de ahí.
+on:
+  schedule:
+    # 04:30 en Uruguay.
+    - cron: "30 7 * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/horarios.yml", "apps/api/src/static/**", "apps/api/src/gtfs/**", "packages/shared/src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: horarios
+
+jobs:
+  horarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --omit=dev --workspace @ya-viene/api --include-workspace-root
+      - run: mkdir "$RUNNER_TEMP/rama" && node apps/api/src/static/publish.ts "$RUNNER_TEMP/rama/horarios.json.gz"
+      - name: Publicar en la rama horarios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/rama"
+          cat > README.md <<'FIN'
+          Horarios que usa Ya Viene. Se reemplazan todos los días; no los edites a mano.
+
+          Fuente: Intendencia de Montevideo, «Horarios de ómnibus urbanos, por parada», con la Licencia de Datos Abiertos – Uruguay. Fueron modificados: se combinaron con las paradas y los recorridos y se cambió su formato.
+          https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm
+          FIN
+          # Un solo commit, para que el repositorio no crezca todos los días.
+          git init -q -b horarios
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Horarios del $(TZ=America/Montevideo date +%F)"
+          gh auth setup-git
+          git push -q --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" horarios
+      - name: Evitar que GitHub apague la tarea por falta de actividad
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable horarios.yml --repo "$GITHUB_REPOSITORY"

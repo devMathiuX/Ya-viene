@@ -172,7 +172,7 @@ function networkReason(error: unknown): string {
   return code ?? error.name;
 }
 
-export function credentialsFromEnv(env = process.env): Credentials | undefined {
+export function credentialsFromEnv(env: { IMM_CLIENT_ID?: string; IMM_CLIENT_SECRET?: string } = process.env): Credentials | undefined {
   const clientId = env.IMM_CLIENT_ID?.trim();
   const clientSecret = env.IMM_CLIENT_SECRET?.trim();
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;

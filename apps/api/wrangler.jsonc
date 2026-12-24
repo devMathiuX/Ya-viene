@@ -1,0 +1,15 @@
+{
+  // Alojamiento gratuito en Cloudflare Workers. Los pasos están en docs/publicar.md.
+  "name": "ya-viene",
+  "main": "src/cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Sin registro de pedidos: guardaría la IP de cada uno.
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "BACKEND", "class_name": "Backend" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Backend"] }],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": { "HORARIOS_URL": "https://raw.githubusercontent.com/devMathiuX/Ya-viene/horarios/horarios.json.gz" }
+}
