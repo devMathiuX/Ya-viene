@@ -2,11 +2,20 @@
 
 Cuántos minutos faltan para tu ómnibus en Montevideo. No es una app oficial.
 
-Estado: fase 0, validación de los datos. Ver [docs/fase-0.md](docs/fase-0.md).
+Estado: fase 1, backend. Ver [docs/fase-1.md](docs/fase-1.md) y [docs/fase-0.md](docs/fase-0.md).
 
 ## Requisitos
 
-Node.js 22.18 o posterior. Los scripts no usan dependencias; `npm install` solo hace falta para `npm run typecheck`.
+Node.js 22.18 o posterior. Antes de cualquier comando, `npm install`.
+
+## Levantar el backend
+
+1. `npm start`. La primera vez baja los horarios abiertos de la Intendencia y tarda menos de un minuto.
+2. Abrí http://localhost:8080/v1/stops/3991/arrivals.
+
+Sin credenciales responde solo horarios teóricos. Para tener arribos en vivo, copiá `.env.example` como `.env` y completá el ID y el secreto de cliente.
+
+Con Docker: `docker build -t ya-viene .` y `docker run -p 8080:8080 --env-file .env -v ya-viene:/datos ya-viene`. Tiene que haber una sola instancia, porque el límite de 10 llamadas por minuto es por cuenta.
 
 ## Medir la fase 0
 
@@ -16,8 +25,10 @@ Node.js 22.18 o posterior. Los scripts no usan dependencias; `npm install` solo 
 4. `npm run fase0:registrar -- --parada 3991 --minutos 90` registra una hora y media de datos.
 5. `npm run fase0:analizar -- --registro datos/registro-....jsonl` calcula el error.
 
-Corré uno por vez: cada proceso cuenta sus propias llamadas y el límite de 10 por minuto es compartido.
+Corré uno por vez y con el backend apagado: cada proceso cuenta sus propias llamadas y el límite de 10 por minuto es compartido.
 
 ## Pruebas
 
 `npm test`
+
+`npm run typecheck` comprueba los tipos. `npm run carga -- --usuarios 1000 --segundos 90` simula usuarios contra una API simulada; necesita haber corrido `npm start` una vez.

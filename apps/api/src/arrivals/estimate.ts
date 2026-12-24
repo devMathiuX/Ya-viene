@@ -1,6 +1,6 @@
 export const MAX_POSITION_AGE_MS = 90_000;
 /** Un ómnibus a esta distancia pasada la parada todavía puede estar levantando gente. */
-const PASSED_TOLERANCE_M = 20;
+export const PASSED_TOLERANCE_M = 20;
 const PACE_WINDOW_MS = 6 * 60_000;
 const MIN_PACE_SPAN_MS = 90_000;
 
