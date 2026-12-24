@@ -1,6 +1,6 @@
 # Fase 0: validar los datos
 
-Actualizado el 24/12/2026. Todavía no hay mediciones propias contra la API: faltan las credenciales.
+Actualizado el 24/12/2026. Desde un servidor en la nube se probó el acceso sin credenciales. Lo demás espera las credenciales.
 
 ## Lo que ya se sabe
 
@@ -8,13 +8,13 @@ Actualizado el 24/12/2026. Todavía no hay mediciones propias contra la API: fal
 |---|---|---|
 | ¿`lineVariantId` coincide con el GTFS? | Es el `shape_id` | Código de [mova](https://github.com/sebbge/mova). Comprobado en 3 variantes de Montevideo (3927, 9008 y 819) contra el GTFS publicado por [atlas-uruguay](https://github.com/ntgussoni/atlas-uruguay). Falta medirlo con todas |
 | ¿Cuánto dura el token? | 300 s | Código de mova. Falta medirlo |
-| ¿Hay bloqueo fuera de Uruguay? | Parece que no, con token | atlas-uruguay declara que actualiza el GTFS desde GitHub Actions; su última copia es del 23/12/2026. Falta probarlo |
+| ¿Hay bloqueo fuera de Uruguay? | No al conectarse desde nuestro servidor en la nube: la API y el servidor de token responden. Falta repetirlo con token | Prueba propia del 24/12/2026. Además, atlas-uruguay declara que actualiza el GTFS desde GitHub Actions |
 | ¿Los horarios se pueden ubicar sobre los recorridos? | Sí, en 1.086 de 1.086 recorridos | Prueba propia con la geometría simplificada de atlas-uruguay |
 
 ## Diferencias con el documento original
 
-- La especificación no pide autenticación en `/buses` ni en el GTFS, pero dos proyectos indican que sin token la API responde 403. El cliente manda token siempre.
-- La especificación y el manual de conexión publican URL de token distintas. El script prueba las dos.
+- La especificación no declara autenticación en `/buses` ni en `version.txt`, pero sin token los dos responden 403, "Authentication parameters missing" (prueba propia). El cliente manda token siempre.
+- La especificación y el manual de conexión publican URL de token distintas. Las dos responden y rechazan un pedido sin credenciales con 401. El script prueba las dos.
 - La especificación dice que `timestamp` está en UTC. Hay respuestas reales con `-03:00` y `-03`. Se aceptan todas.
 - El token dura 5 minutos, así que renovarlo consume parte del límite de 10 llamadas.
 - `upcomingbuses` puede devolver `eta: 0` para un ómnibus a 18 km. Esos casos se cuentan aparte y no se toman como arribos.
