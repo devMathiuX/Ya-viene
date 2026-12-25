@@ -1,4 +1,4 @@
-import type { Arrival, BusFeature } from "@ya-viene/shared";
+import { isSuburban, type Arrival, type BusFeature } from "@ya-viene/shared";
 import { isExpired, type ArrivalGroup, type Board } from "./board.ts";
 import type { StopSchedule } from "./static-db.ts";
 
@@ -82,4 +82,9 @@ export function describeEmpty(board: Board | undefined, schedule: StopSchedule |
       : { kind: "special", title: "Sin ómnibus en vivo", detail: `No hay ómnibus${which} en vivo en camino, y hoy no hay horario publicado.` };
   }
   return { kind: "none", title: "Sin ómnibus por ahora", detail: `No hay ómnibus${which} en las próximas 3 horas.` };
+}
+
+/** Las paradas suburbanas tienen un código interno del Ministerio, que nadie ve en la calle: no se muestra. */
+export function stopLabel(id: string): string {
+  return isSuburban(id) ? "Parada suburbana" : `Parada ${id}`;
 }

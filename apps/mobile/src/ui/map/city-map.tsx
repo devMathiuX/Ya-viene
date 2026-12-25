@@ -83,7 +83,7 @@ export function CityMap({ state, camera, padding, onPress }: Props) {
   };
 
   return (
-    <View style={[styles.fill, { backgroundColor: colors.background }]} accessibilityLabel="Mapa de Montevideo">
+    <View style={[styles.fill, { backgroundColor: colors.background }]} accessibilityLabel="Mapa de Montevideo y Canelones">
       {html && !failed ? <Frame key={attempt} ref={frame} html={html} onMessage={receive} onLost={restart} /> : null}
       {failed ? (
         <View style={styles.over}>

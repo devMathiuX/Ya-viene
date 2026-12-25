@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useStaticData } from "../../data/static";
-import { splitDestination } from "../../lib/format";
+import { splitDestination, stopLabel } from "../../lib/format";
 import { directionsOf, stopsOf } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
 import { Icon } from "../../ui/icon";
@@ -29,7 +29,7 @@ export default function Line() {
   return (
     <Screen title={direction ? `A ${splitDestination(direction.destination).place}` : `Línea ${line}`}>
       <Stack.Screen options={{ title: `Línea ${line}` }} />
-      {!data ? <FirstDownload /> : !direction ? <Card><StateMessage icon="search" route="cut" title="No encontramos la línea" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`La línea ${line} no figura en los datos de la Intendencia.`}</StateMessage></Card> : (
+      {!data ? <FirstDownload /> : !direction ? <Card><StateMessage icon="search" route="cut" title="No encontramos la línea" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`La línea ${line} no figura en los horarios.`}</StateMessage></Card> : (
         <>
           <Text kind="heading" accessibilityRole="header">¿Hacia dónde vas?</Text>
           <View style={styles.chips}>
@@ -45,7 +45,7 @@ export default function Line() {
           <Text kind="heading" accessibilityRole="header">Elegí una parada</Text>
           <View>
             {stopsOf(data.db, direction.variantId).map((stop, i, all) => (
-              <StopLink key={`${i}/${stop.id}`} id={stop.id} name={stop.name} detail={`Parada ${stop.id}`} line={line} route={i === 0 ? "first" : i === all.length - 1 ? "last" : "middle"} />
+              <StopLink key={`${i}/${stop.id}`} id={stop.id} name={stop.name} detail={stopLabel(stop.id)} line={line} route={i === 0 ? "first" : i === all.length - 1 ? "last" : "middle"} />
             ))}
           </View>
         </>

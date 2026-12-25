@@ -1,9 +1,10 @@
 import type { LngLat } from "../arrivals/path.ts";
 import { ZipReader } from "../gtfs/zip.ts";
-import { DAY_MS, dayStart, localDate, type StaticVariant } from "@ya-viene/shared";
+import { DAY_MS, dayStart, localDate, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
 import { reason } from "../live/collector.ts";
 import { download } from "./download.ts";
 import { coveredDates, isSpecialDay, PackageBuilder, weekday, type BuildResult } from "./builder.ts";
+import { addSuburban, copySuburban, downloadSuburban, NO_SUBURBAN, scheduleSuburban, type SuburbanData } from "./suburban.ts";
 import { downloadPublished, TripMatcher, type KnownTrip, type PublishedSchedules } from "./special-days.ts";
 
 /**
@@ -20,6 +21,8 @@ export interface OpenData {
   variants: { id: string; line: string; destination: string; shape: LngLat[] }[];
   /** Horarios de feriados y vísperas, o por qué no se pudieron bajar. */
   published?: PublishedSchedules | string;
+  /** Líneas suburbanas del Ministerio de Transporte, o por qué no se pudieron bajar. */
+  suburban?: SuburbanData | string;
 }
 
 /** Aviso de que no se pudieron bajar los horarios de feriados y vísperas. */
@@ -47,10 +50,12 @@ export async function downloadOpenData(now: number, fetcher: typeof fetch = fetc
     const body = (await download(fetcher, WFS_URL + name, 120_000, (response) => response.json())) as { features: { geometry: { type: string; coordinates: unknown } | null; properties: P }[] };
     return body.features;
   };
-  const [zip, stops, variants] = await Promise.all([
+  const [zip, stops, variants, suburban] = await Promise.all([
     download(fetcher, TIMETABLE_URL, 120_000, async (r) => new ZipReader(Buffer.from(await r.arrayBuffer()))),
     layer<{ cod_ubic_parada: number; desc_ubic_parada: string }>("imm:v_uptu_ubic_paradas_con_horarios_fid"),
     layer<{ cod_variante: number; desc_linea: string; desc_destino: string | null }>("imm:v_uptu_lsv_destinos"),
+    // Otro agregado: si falla, los horarios del STM se publican igual.
+    downloadSuburban(fetcher).catch(reason),
   ]);
   const csv = zip.names().find((name) => name.endsWith(".csv"));
   if (!csv) throw new Error("El horario abierto no trae un CSV");
@@ -63,6 +68,7 @@ export async function downloadOpenData(now: number, fetcher: typeof fetch = fetc
     published = await downloadPublished(lines, (date) => wanted.has(date), fetcher).catch(reason);
   }
   return {
+    suburban,
     ...(published === undefined ? {} : { published }),
     timetable: zip.text(csv)!,
     stops: stops.flatMap(({ geometry, properties: p }) =>
@@ -72,7 +78,8 @@ export async function downloadOpenData(now: number, fetcher: typeof fetch = fetc
   };
 }
 
-export function buildFromOpenData(source: OpenData, now: number): BuildResult {
+/** `previous`: el paquete vigente, para conservar los suburbanos si esta vez no se pudieron bajar. */
+export function buildFromOpenData(source: OpenData, now: number, previous?: StaticPackage): BuildResult {
   const stops = new Map(source.stops.map((stop) => [stop.id, stop]));
   const variants = new Map(source.variants.map((variant) => [variant.id, variant]));
   const { patterns, trips } = readTimetable(source.timetable);
@@ -141,6 +148,19 @@ export function buildFromOpenData(source: OpenData, now: number): BuildResult {
     }
   }
 
+  let suburbanUntil: string | undefined;
+  if (source.suburban !== undefined) {
+    try {
+      if (typeof source.suburban === "string") throw new Error(source.suburban);
+      const added = addSuburban(builder, source.suburban);
+      suburbanUntil = added.until;
+      warnings.push(...added.warnings);
+    } catch (error) {
+      suburbanUntil = previous && copySuburban(builder, previous);
+      warnings.push(`${NO_SUBURBAN} (${reason(error)})`);
+    }
+  }
+
   /** Lo que sale desde las 4. */
   const daytime = (date: string): number[] => {
     const published = special.get(date);
@@ -158,7 +178,9 @@ export function buildFromOpenData(source: OpenData, now: number): BuildResult {
     const quiet = before.length === 0 || ["1224", "1231"].includes(yesterday.slice(4));
     return quiet || before[0]! >= FIRST_SPECIAL ? daytime(date) : [...daytime(date), early[weekday(date)]!];
   };
-  return { data: builder.finish("open-data", now, runs, (date) => special.has(date)), warnings };
+  const data = builder.finish("open-data", now, runs, (date) => special.has(date));
+  if (suburbanUntil) scheduleSuburban(data, suburbanUntil);
+  return { data, warnings };
 }
 
 /** Mientras no se publica el horario de un día especial, lo más parecido. `undefined`: el del día de la semana. */

@@ -2,7 +2,7 @@
 
 Actualizado el 24/12/2026. Cómo correr, probar y cambiar Ya Viene. Para publicar una versión, ver [publicar.md](publicar.md).
 
-Cómo está hecha: [pulido.md](pulido.md), [como-llegar.md](como-llegar.md), [mapa.md](mapa.md), [fase-2.md](fase-2.md), [fase-1.md](fase-1.md) y [fase-0.md](fase-0.md).
+Cómo está hecha: [pulido.md](pulido.md), [como-llegar.md](como-llegar.md), [suburbanos.md](suburbanos.md), [mapa.md](mapa.md), [fase-2.md](fase-2.md), [fase-1.md](fase-1.md) y [fase-0.md](fase-0.md).
 
 ## Requisitos
 

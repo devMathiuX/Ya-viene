@@ -21,7 +21,7 @@ const grow = (stops: Width) => ["interpolate", ["exponential", 1.6], ["zoom"], .
 
 const ROADS: { kind: string; from: number; color: "minor" | "major" | "highway"; width: Width }[] = [
   { kind: "minor_road", from: 12, color: "minor", width: [[12, 0.5], [14, 2], [16, 7], [18, 20]] },
-  { kind: "major_road", from: 9, color: "major", width: [[9, 0.6], [12, 2], [14, 4.5], [16, 11], [18, 28]] },
+  { kind: "major_road", from: 8, color: "major", width: [[8, 0.6], [12, 2], [14, 4.5], [16, 11], [18, 28]] },
   { kind: "highway", from: 6, color: "highway", width: [[6, 0.6], [12, 3], [14, 6], [16, 13], [18, 32]] },
 ];
 

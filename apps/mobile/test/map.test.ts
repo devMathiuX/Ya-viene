@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { LineVehicles } from "@ya-viene/shared";
 import { buildPage, OUTPUT } from "../map/build.ts";
-import { directionThrough, isInCity } from "../src/lib/map-view.ts";
+import { directionThrough, isInArea } from "../src/lib/map-view.ts";
 import { shapeOf } from "../src/lib/static-db.ts";
 import { describeAge, resolveVehicles } from "../src/lib/vehicles.ts";
 import { at, loadedDb, PACKAGE } from "./helpers.ts";
@@ -62,8 +62,8 @@ test("lee el trazo guardado de un recorrido", async () => {
 });
 
 test("reconoce si la persona está dentro del mapa", () => {
-  assert.equal(isInCity({ lng: -56.18, lat: -34.9 }), true);
-  assert.equal(isInCity({ lng: -54.95, lat: -34.96 }), false);
+  assert.equal(isInArea({ lng: -56.18, lat: -34.9 }), true);
+  assert.equal(isInArea({ lng: -54.95, lat: -34.96 }), false);
 });
 
 test("map.html está al día con la carpeta map", async () => {

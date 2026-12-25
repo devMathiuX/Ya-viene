@@ -12,7 +12,7 @@ Actualizado el 24/12/2026.
 ## Decisiones
 
 - **Todo se calcula en el teléfono.** Ni lo que se busca, ni el origen, ni el destino se envían. Tampoco hay un servicio de mapas que pagar, y funciona sin conexión.
-- **Las direcciones van dentro de la app** (`assets/places.json`, 0,9 MB). De cada calle se guardan solo las puertas necesarias para ubicar a las demás con un error de unos 20 metros.
+- **Las direcciones van dentro de la app** (`assets/places.json`, 1,9 MB). De cada calle se guardan solo las puertas necesarias para ubicar a las demás con un error de unos 20 metros.
 - Una calle sola no alcanza para elegir: se pide el número o la esquina.
 - El cálculo es RAPTOR (`src/lib/planner.ts`), sobre los mismos horarios que ya se descargan. `tripStatus` decide qué viajes corren, igual que en el resto de la app.
 - Un transbordo más se ofrece solo si ahorra 6 minutos. Entre dos ómnibus se dejan al menos 3 minutos, porque el horario es aproximado.
@@ -25,11 +25,12 @@ Actualizado el 24/12/2026.
 - Las horas son teóricas. No se usan los ómnibus en vivo para elegir el trayecto.
 - No tiene en cuenta el precio del boleto ni si una línea es diferencial.
 - La caminata no sigue las calles: no sabe de vías, arroyos ni rejas.
-- Solo Montevideo, como los horarios.
+- Fuera de Montevideo solo usa las líneas suburbanas: ver [suburbanos.md](suburbanos.md).
+- En Canelones los nombres de calle se repiten: conviene agregar la localidad, como en «Artigas 500, Las Piedras».
 
 ## Renovar las direcciones
 
-`npm run places --workspace @ya-viene/mobile`. Conviene hacerlo un par de veces por año. Baja las puertas y los cruces del servidor de mapas de la Intendencia, y los lugares conocidos de OpenStreetMap. Si los servidores de OpenStreetMap no responden, se puede bajar la consulta aparte y pasarla con `--lugares`.
+`npm run places --workspace @ya-viene/mobile`. Conviene hacerlo un par de veces por año. Baja las puertas y los cruces del servidor de mapas de la Intendencia, las de Canelones y San José de la IDEuy, y los lugares conocidos de OpenStreetMap. Con `--conservar-montevideo` deja las calles de Montevideo como están, por si ese servidor no responde: así se hizo el 24/12/2026. Si los servidores de OpenStreetMap no responden, se puede bajar la consulta aparte y pasarla con `--lugares`.
 
 ## Qué se probó
 

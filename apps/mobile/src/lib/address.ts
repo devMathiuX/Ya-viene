@@ -1,3 +1,4 @@
+import { isSuburban } from "@ya-viene/shared";
 import { distanceM } from "./geo.ts";
 import { unpack } from "./pack.ts";
 import type { Place } from "./place.ts";
@@ -7,7 +8,7 @@ import type { Stop } from "./static-db.ts";
 /** Tipos de lugares conocidos. El orden es el del archivo: los nuevos van al final. */
 export const KINDS = [
   "mall", "terminal", "hospital", "clinic", "university", "school", "library", "theatre", "cinema", "market", "events", "community", "office",
-  "stadium", "sports", "park", "beach", "museum", "hotel", "attraction", "supermarket", "cemetery", "square", "district", "area",
+  "stadium", "sports", "park", "beach", "museum", "hotel", "attraction", "supermarket", "cemetery", "square", "district", "area", "town",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -17,7 +18,7 @@ const KIND_INFO: Record<Kind, [name: string, weight: number]> = {
   school: ["Centro educativo", 0.2], library: ["Biblioteca", 0.4], theatre: ["Teatro", 0.6], cinema: ["Cine", 0.6], market: ["Mercado o feria", 0.5],
   events: ["Sala de eventos", 0.5], community: ["Centro social", 0.2], office: ["Oficina pública", 0.5], stadium: ["Estadio", 0.8], sports: ["Club deportivo", 0.4],
   park: ["Parque", 0.6], beach: ["Playa", 0.8], museum: ["Museo", 0.6], hotel: ["Hotel", 0.4], attraction: ["Atracción", 0.5],
-  supermarket: ["Supermercado", 0.3], cemetery: ["Cementerio", 0.5], square: ["Plaza", 0.6], district: ["Barrio", 0.9], area: ["Zona", 0.3],
+  supermarket: ["Supermercado", 0.3], cemetery: ["Cementerio", 0.5], square: ["Plaza", 0.6], district: ["Barrio", 0.9], area: ["Zona", 0.3], town: ["Localidad", 0.95],
 };
 
 /** Las coordenadas se guardan como enteros, con una precisión de unos 5 metros. */
@@ -25,7 +26,7 @@ export const SCALE = 1e4;
 
 /** Contenido de `assets/places.json`. */
 export interface PlaceData {
-  /** Nombres, uno por renglón. */
+  /** Nombres, uno por renglón. Fuera de Montevideo, después de un tabulador va la localidad, o nada si es rural. */
   streets: string;
   /** Por calle: número, longitud y latitud de cada puerta guardada, como diferencia con la anterior. */
   doors: string;
@@ -35,7 +36,7 @@ export interface PlaceData {
 }
 
 export interface AddressIndex {
-  streets: { name: string; words: string[]; doors: string }[];
+  streets: { name: string; words: string[]; doors: string; town: string | undefined; townWords: string[] }[];
   /** Grupos de 4: calle, calle, longitud, latitud. */
   crossings: Int32Array;
   places: { place: Place; words: string[]; weight: number }[];
@@ -63,12 +64,13 @@ export function buildAddressIndex(data: PlaceData): AddressIndex {
   const crossings = new Int32Array(flat.length);
   for (let i = 0; i < flat.length; i++) crossings[i] = flat[i]! + (i >= 4 ? crossings[i - 4]! : 0);
   const known = data.places.map(([kind, name, lng, lat]) => ({ kind: KINDS[kind] ?? "attraction", name, lng, lat }));
-  const districts = known.filter(({ kind }) => kind === "district").map(({ name, lng, lat }): Place => ({ name, lng, lat }));
+  const districts = known.filter(({ kind }) => kind === "district" || kind === "town").map(({ name, lng, lat }): Place => ({ name, lng, lat }));
   return {
-    streets: data.streets.split("\n").map((name, i) => {
+    streets: data.streets.split("\n").map((line, i) => {
+      const [name = "", town] = line.split("\t");
       const own = words(name);
       const nickname = NICKNAMES[own.join(" ")];
-      return { name, words: nickname ? [...own, nickname] : own, doors: doors[i] ?? "" };
+      return { name, words: nickname ? [...own, nickname] : own, doors: doors[i] ?? "", town: town || undefined, townWords: town ? words(town) : [] };
     }),
     crossings, districts,
     places: known.map(({ kind, name, lng, lat }) => {
@@ -94,24 +96,29 @@ export function searchPlaces(index: AddressIndex, stops: readonly Stop[], text: 
 
   const found: { score: number; item: Suggestion }[] = [];
   const add = (score: number, item: Suggestion) => found.push({ score, item });
-  const last = Number(wanted.at(-1));
-  const number = wanted.length > 1 && /^\d{1,5}$/.test(wanted.at(-1)!) ? last : undefined;
-  const beforeNumber = all >> 1;
+  // El número va al final, o antes de la localidad: «Artigas 500, Las Piedras».
+  const numberAt = wanted.findLastIndex((word, i) => i > 0 && /^\d{1,5}$/.test(word));
+  const number = numberAt > 0 ? Number(wanted[numberAt]) : undefined;
+  const beforeNumber = (1 << Math.max(0, numberAt)) - 1;
+  const afterNumber = numberAt > 0 ? all & ~beforeNumber & ~(1 << numberAt) : 0;
 
   const masks = new Int32Array(index.streets.length);
   index.streets.forEach((street, i) => {
-    const mask = matches(street.words, wanted);
+    let mask = matches(street.words, wanted);
+    // «Artigas 500, Las Piedras». La localidad sola no nombra ninguna calle.
+    const town = matches(street.townWords, wanted);
+    if ((mask & ~town) !== 0) mask |= town;
     masks[i] = mask;
     if (mask === 0) return;
     // Las calles más largas son las más buscadas.
-    const rank = rankOf(street.words, wanted) - Math.min(0.9, street.doors.length / 1_500) - (isStreet ? 2 : 0.5);
-    if (number !== undefined && (mask & beforeNumber) === beforeNumber) {
+    const rank = rankOf([...street.words, ...street.townWords], wanted) - Math.min(0.9, street.doors.length / 1_500) - (isStreet ? 2 : 0.5);
+    if (number !== undefined && (mask & beforeNumber) === beforeNumber && (matches(street.townWords, wanted) & afterNumber) === afterNumber) {
       const point = locateDoor(street.doors, number);
-      if (point) add(rank - 5, { kind: "place", icon: "pin", place: { name: `${street.name} ${number}`, ...detailAt(index, point), ...point } });
+      if (point) add(rank - 5, { kind: "place", icon: "pin", place: { name: `${street.name} ${number}`, ...detailOf(index, street.town, point), ...point } });
     }
     if (mask === all) {
       const middle = middleOf(street.doors);
-      add(rank, { kind: "street", name: street.name, more: middle ? `${districtAt(index, middle) ?? "Calle"} · agregá el número o la esquina` : "Agregá la esquina" });
+      add(rank, { kind: "street", name: street.name, more: middle || street.town ? `${street.town ?? (middle && districtAt(index, middle)) ?? "Calle"} · agregá el número o la esquina` : "Agregá la esquina" });
     }
   });
 
@@ -124,7 +131,7 @@ export function searchPlaces(index: AddressIndex, stops: readonly Stop[], text: 
       if (a === 0 || b === 0 || (a | b) !== all || a === all || b === all) continue;
       const [one, two] = [index.streets[crossings[i]!]!, index.streets[crossings[i + 1]!]!];
       const importance = Math.min(0.9, (one.doors.length + two.doors.length) / 3_000);
-      pairs.push({ at: i, score: rankOf([...one.words, ...two.words], wanted) - importance - 1 });
+      pairs.push({ at: i, score: rankOf([...one.words, ...two.words, ...one.townWords], wanted) - importance - 1 });
     }
     pairs.sort((a, b) => a.score - b.score);
     for (const { at, score } of pairs) {
@@ -133,21 +140,21 @@ export function searchPlaces(index: AddressIndex, stops: readonly Stop[], text: 
       // Primero la calle que se escribió primero.
       if (!(masks[one]! & 1) && masks[two]! & 1) [one, two] = [two, one];
       const point = { lng: crossings[at + 2]! / SCALE, lat: crossings[at + 3]! / SCALE };
-      add(score, { kind: "place", icon: "cross", place: { name: `${index.streets[one]!.name} y ${index.streets[two]!.name}`, ...detailAt(index, point), ...point } });
+      add(score, { kind: "place", icon: "cross", place: { name: `${index.streets[one]!.name} y ${index.streets[two]!.name}`, ...detailOf(index, index.streets[one]!.town, point), ...point } });
     }
   }
 
   for (const { place, words: known, weight } of index.places) {
     if (matches(known, wanted) !== all) continue;
-    const district = place.detail === KIND_INFO.district[0] ? undefined : districtAt(index, place);
+    const district = place.detail === KIND_INFO.district[0] || place.detail === KIND_INFO.town[0] ? undefined : districtAt(index, place);
     add(rankOf(known, wanted) - weight - 0.3, { kind: "place", icon: "pin", place: { ...place, detail: district ? `${place.detail} · ${district}` : place.detail } });
   }
 
   const code = wanted.join("");
-  for (const { id, name, lng, lat } of stops) if (id === code) add(-9, { kind: "place", icon: "bus", place: { name, detail: `Parada ${id}`, lng, lat } });
+  for (const { id, name, lng, lat } of stops) if (id === code && !isSuburban(id)) add(-9, { kind: "place", icon: "bus", place: { name, detail: `Parada ${id}`, lng, lat } });
 
   // La calle está, pero el número no.
-  if (found.length === 0 && number !== undefined) {
+  if (found.length === 0 && number !== undefined && numberAt === wanted.length - 1) {
     return searchPlaces(index, stops, wanted.slice(0, -1).join(" ")).filter((item) => item.kind === "street")
       .map((item) => ({ ...item, more: `No encontramos el ${number}. Probá con otro número o con la esquina` }));
   }
@@ -211,7 +218,7 @@ export function districtAt(index: AddressIndex, point: { lng: number; lat: numbe
   return best;
 }
 
-function detailAt(index: AddressIndex, point: { lng: number; lat: number }): { detail?: string } {
-  const detail = districtAt(index, point);
+function detailOf(index: AddressIndex, town: string | undefined, point: { lng: number; lat: number }): { detail?: string } {
+  const detail = town ?? districtAt(index, point);
   return detail ? { detail } : {};
 }

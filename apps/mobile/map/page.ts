@@ -12,7 +12,7 @@ declare global {
 }
 
 const CENTER: LngLatPair = [-56.176, -34.893];
-const BOUNDS: [LngLatPair, LngLatPair] = [[-56.62, -35.05], [-55.83, -34.6]];
+const BOUNDS: [LngLatPair, LngLatPair] = [[-56.85, -35.1], [-55.2, -34.1]];
 /** Un dedo no es un mouse: se acepta tocar cerca. */
 const TOUCH_RADIUS = 22;
 
@@ -28,7 +28,7 @@ class PhoneFile implements Source {
   #last = 0;
   readonly #waiting = new Map<number, { resolve(value: RangeResponse): void; reject(error: Error): void }>();
   getKey() {
-    return "montevideo";
+    return "zona";
   }
   getBytes(offset: number, length: number): Promise<RangeResponse> {
     return new Promise((resolve, reject) => {
@@ -180,7 +180,7 @@ async function start(): Promise<void> {
     return { data: tile?.data ?? new ArrayBuffer(0) };
   });
   const created = new maplibre.Map({
-    container: "mapa", style: buildStyle(state.dark, "mapa://{z}/{x}/{y}"), center: CENTER, zoom: 12, minZoom: 9.5, maxZoom: 18, maxBounds: BOUNDS,
+    container: "mapa", style: buildStyle(state.dark, "mapa://{z}/{x}/{y}"), center: CENTER, zoom: 12, minZoom: 8.5, maxZoom: 18, maxBounds: BOUNDS,
     attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, fadeDuration: 0,
   });
   created.touchZoomRotate.disableRotation();

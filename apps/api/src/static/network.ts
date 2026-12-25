@@ -1,4 +1,4 @@
-import { DAY_MS, dayStart, decodePolyline, localDate, TRIP_FIELDS, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
+import { DAY_MS, dayStart, decodePolyline, isSuburban, localDate, TRIP_FIELDS, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
 import type { Profile } from "../arrivals/estimate.ts";
 import { locateStops, Path, type LngLat } from "../arrivals/path.ts";
 
@@ -43,6 +43,8 @@ export class Network {
       this.lines.add(variant.line);
       // En la última parada nadie sube.
       variant.stops.slice(0, -1).forEach((stop, index) => this.#calls.get(data.stops[stop]!.id)!.push({ variant, index }));
+      // Sin posiciones en vivo no hace falta ubicar las paradas sobre el recorrido.
+      if (isSuburban(variant.id)) continue;
       const points = decodePolyline(variant.shape);
       const path = points.length > 1 ? new Path(points) : undefined;
       const along = path && locateStops(path, variant.stops.map((i): LngLat => [data.stops[i]!.lng, data.stops[i]!.lat]));

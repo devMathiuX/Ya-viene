@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useDeferredValue, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { searchIndexOf, useStaticData, type StaticData } from "../../data/static";
+import { stopLabel } from "../../lib/format";
 import { search } from "../../lib/search";
 import { linesAt } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
@@ -84,7 +85,7 @@ function Results({ data, query }: { data: StaticData; query: string }) {
         <>
           <Text kind="heading" accessibilityRole="header">Paradas</Text>
           <View>
-            {stops.map((stop) => <StopLink key={stop.id} id={stop.id} name={stop.name} detail={`Parada ${stop.id} · ${linesAt(data.db, stop.id).join(", ")}`} />)}
+            {stops.map((stop) => <StopLink key={stop.id} id={stop.id} name={stop.name} detail={`${stopLabel(stop.id)} · ${linesAt(data.db, stop.id).join(", ")}`} />)}
           </View>
         </>
       ) : null}

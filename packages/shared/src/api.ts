@@ -9,8 +9,11 @@ export type ArrivalType = "live" | "scheduled";
  */
 export type LiveStatus = "ok" | "stale" | "off";
 
-/** Rige un horario especial que todavía no se publicó: los teóricos son aproximados y puede haber menos ómnibus. */
-export type Notice = "special_schedule";
+/**
+ * `special_schedule`: rige un horario especial que todavía no se publicó. Los teóricos son aproximados y puede haber menos ómnibus.
+ * `suburban_approximate`: lo mismo, pero solo para las líneas suburbanas que se muestran.
+ */
+export type Notice = "special_schedule" | "suburban_approximate";
 
 /** Lo que se sabe que tiene un ómnibus: eléctrico, aire acondicionado, piso bajo o plataforma elevadora. */
 export type BusFeature = "electric" | "air" | "low_floor" | "lift";

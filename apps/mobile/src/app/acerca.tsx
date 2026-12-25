@@ -11,6 +11,7 @@ import { Text } from "../ui/text";
 import { useColors } from "../ui/theme";
 
 const SOURCE_URL = "https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm";
+const SUBURBAN_URL = "https://catalogodatos.gub.uy/dataset/ministerio-de-transporte-y-obras-publicas-horarios-de-omnibus-en-lineas-interdepartamentales";
 const OSM_URL = "https://www.openstreetmap.org/copyright";
 
 export default function About() {
@@ -28,7 +29,7 @@ export default function About() {
         <Divider />
         <View style={styles.block}>
           <Text kind="strong" accessibilityRole="header">No es una app oficial</Text>
-          <Text>No tiene relación con la Intendencia de Montevideo ni con el STM. Es gratis, sin anuncios y sin registro.</Text>
+          <Text>No tiene relación con la Intendencia de Montevideo ni con el STM, ni con el Ministerio de Transporte. Es gratis, sin anuncios y sin registro.</Text>
         </View>
       </Card>
       <Section title="Qué ves en cada fila">
@@ -39,7 +40,7 @@ export default function About() {
         <Divider />
         <View style={styles.block}>
           <TypeTag live={false} />
-          <Text>Es la hora teórica: el ómnibus puede pasar antes o después.</Text>
+          <Text>Es la hora teórica: el ómnibus puede pasar antes o después. Las líneas suburbanas, que van a Canelones y San José, siempre se ven así, porque no informan dónde está cada ómnibus. En la mayoría de sus paradas, además, la hora es una estimación nuestra.</Text>
         </View>
         <Divider />
         <View style={styles.block}>
@@ -50,14 +51,17 @@ export default function About() {
       <Section title="De dónde salen los datos">
         <View style={styles.block}>
           <Text>De la Intendencia de Montevideo: la API de Transporte Público y el conjunto de datos «Horarios de ómnibus urbanos, por parada», con la Licencia de Datos Abiertos – Uruguay.</Text>
+          <Text>Del Ministerio de Transporte y Obras Públicas: los conjuntos «Horarios de ómnibus en líneas interdepartamentales» y «Recorridos ómnibus suburbanos», con la Licencia de DAG de Uruguay.</Text>
           <Text>No los mostramos tal cual: los combinamos y calculamos con ellos los minutos que faltan.</Text>
         </View>
         <Divider />
-        <LinkRow label="Ver la fuente de los datos" onPress={() => void Linking.openURL(SOURCE_URL)} />
+        <LinkRow label="Ver los datos de Montevideo" onPress={() => void Linking.openURL(SOURCE_URL)} />
+        <Divider />
+        <LinkRow label="Ver los datos suburbanos" onPress={() => void Linking.openURL(SUBURBAN_URL)} />
         <Divider />
         <View style={styles.block}>
-          <Text>Las direcciones y los cruces son de la Intendencia de Montevideo, con la Licencia de Datos Abiertos – Uruguay, modificados.</Text>
-          <Text>El mapa y los lugares conocidos usan datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de Montevideo sale de Protomaps.</Text>
+          <Text>Las direcciones y los cruces son de la Intendencia de Montevideo y, fuera de Montevideo, de la Infraestructura de Datos Espaciales (IDEuy). Los modificamos.</Text>
+          <Text>El mapa y los lugares conocidos usan datos de © OpenStreetMap y sus colaboradores, con la Licencia Abierta de Bases de Datos (ODbL). El recorte de la zona sale de Protomaps.</Text>
         </View>
         <Divider />
         <LinkRow label="Ver la licencia del mapa" onPress={() => void Linking.openURL(OSM_URL)} />

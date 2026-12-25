@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { thin } from "../places/build.ts";
+import { fromUtm, thin } from "../places/build.ts";
 import { buildAddressIndex, searchPlaces, type PlaceData } from "../src/lib/address.ts";
 import { distanceM } from "../src/lib/geo.ts";
 import { pack, unpack } from "../src/lib/pack.ts";
@@ -41,8 +41,8 @@ test("una calle sola pide el número o la esquina", () => {
   const [street] = find("18 de julio");
   assert.equal(street?.kind, "street");
   assert.match(street.more, /número o la esquina/);
-  const [missing] = find("canelones 9999");
-  assert.ok(missing?.kind === "street" && /No encontramos el 9999/.test(missing.more));
+  const [missing] = find("canelones 99999");
+  assert.ok(missing?.kind === "street" && /No encontramos el 99999/.test(missing.more));
 });
 
 test("encuentra lugares conocidos, paradas y nombres populares", () => {
@@ -52,6 +52,22 @@ test("encuentra lugares conocidos, paradas y nombres populares", () => {
   assert.match(first("propios 2500")!.name, /Batlle y Ordoñez 2500/);
   assert.deepEqual(find("xyzzy"), []);
   assert.deepEqual(find("  "), []);
+});
+
+test("encuentra direcciones, cruces y localidades de Canelones", () => {
+  const [address] = find("Artigas 500, Las Piedras");
+  assert.ok(address?.kind === "place" && /Artigas 500$/.test(address.place.name) && address.place.detail === "Las Piedras");
+  near("artigas 500 las piedras", -56.2195, -34.7268, 1_500);
+  assert.equal(first("las piedras")!.detail, "Localidad");
+  assert.equal(first("Francisco Soca y Rivera, Las Piedras")!.detail, "Las Piedras");
+  // La localidad sola no trae sus calles.
+  assert.ok(find("las piedras").every((item) => item.kind === "place" || /piedras/i.test(item.name)));
+});
+
+test("convierte las coordenadas de las calles de Canelones", () => {
+  // La misma puerta, como la publica el Estado en las dos proyecciones.
+  const [lng, lat] = fromUtm(587_664.06, 6_148_740.74);
+  assert.ok(distanceM({ lng, lat }, { lng: -56.0416595460436, lat: -34.7997892890058 }) < 1);
 });
 
 test("sacar puertas intermedias no mueve a las demás más de lo permitido", () => {

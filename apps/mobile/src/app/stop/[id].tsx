@@ -8,7 +8,7 @@ import { scheduleOf, useStaticData } from "../../data/static";
 import { rememberStop } from "../../data/trips";
 import { groupArrivals, onlyLines } from "../../lib/board";
 import { isFavorite } from "../../lib/favorites";
-import { describeEmpty, featuresOf, formatTime } from "../../lib/format";
+import { describeEmpty, featuresOf, formatTime, stopLabel } from "../../lib/format";
 import { directionThrough } from "../../lib/map-view";
 import { compareLines, findStop, linesAt } from "../../lib/static-db";
 import { FirstDownload } from "../../ui/download";
@@ -43,17 +43,17 @@ export default function StopScreen() {
   }, [id, name]);
 
   if (data && !name && !board && !loading) {
-    return <Screen title={`Parada ${id}`}><Stack.Screen options={{ title: `Parada ${id}` }} /><Card><StateMessage icon="search" route="cut" title="No encontramos la parada" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`La parada ${id} no figura en los datos de la Intendencia.`}</StateMessage></Card></Screen>;
+    return <Screen title={stopLabel(id)}><Stack.Screen options={{ title: stopLabel(id) }} /><Card><StateMessage icon="search" route="cut" title="No encontramos la parada" action={<Button label="Buscar otra" onPress={() => router.dismissTo("/buscar")} />}>{`Esa parada no figura en los horarios.`}</StateMessage></Card></Screen>;
   }
   return (
-    <Screen title={name ?? `Parada ${id}`} refreshControl={
+    <Screen title={name ?? stopLabel(id)} refreshControl={
       <RefreshControl refreshing={pulling} tintColor={colors.text} onRefresh={() => {
         setPulling(true);
         void refresh().finally(() => setPulling(false));
       }} />
     }>
       <Stack.Screen options={{
-        title: `Parada ${id}`,
+        title: stopLabel(id),
         headerRight: () => name === undefined ? null : (
           <Pressable
             accessibilityRole="button" accessibilityLabel={saved ? "Quitar la parada de favoritos" : "Guardar la parada en favoritos"} accessibilityState={{ selected: saved }}

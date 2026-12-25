@@ -12,11 +12,12 @@ const RECENT_MS = 3 * 86_400_000;
 
 const [file, currentUrl] = process.argv.slice(2);
 if (!file) throw new Error("Falta el archivo de salida");
+const published = await downloadCurrent(currentUrl);
 for (let attempt = 1; ; attempt++) {
   try {
-    const built = await runWorker({ now: Date.now(), gtfs: undefined, extraStops: [] });
+    const built = await runWorker({ now: Date.now(), gtfs: undefined, extraStops: [], previous: published });
     assertComplete(parsePackage(built.gzip), USUAL_TRIPS);
-    if (built.warnings.some((warning) => warning.startsWith(NO_SPECIAL)) && (attempt < 4 || (await isRecent(currentUrl)))) throw new Error(built.warnings.join(", "));
+    if (built.warnings.some((warning) => warning.startsWith(NO_SPECIAL)) && (attempt < 4 || isRecent(published))) throw new Error(built.warnings.join(", "));
     writeFileSync(file, built.gzip);
     console.log(`Horarios ${built.version}, ${built.gzip.length} bytes. ${built.warnings.join(", ")}`);
     break;
@@ -27,9 +28,12 @@ for (let attempt = 1; ; attempt++) {
   }
 }
 
-async function isRecent(url: string | undefined): Promise<boolean> {
-  if (!url) return false;
+async function downloadCurrent(url: string | undefined): Promise<Uint8Array | undefined> {
+  if (!url) return undefined;
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => undefined);
-  if (!response?.ok) return false;
-  return Date.now() - parsePackage(new Uint8Array(await response.arrayBuffer())).generatedAt < RECENT_MS;
+  return response?.ok ? new Uint8Array(await response.arrayBuffer()) : undefined;
+}
+
+function isRecent(gzip: Uint8Array | undefined): boolean {
+  return gzip !== undefined && Date.now() - parsePackage(gzip).generatedAt < RECENT_MS;
 }
