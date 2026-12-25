@@ -11,9 +11,15 @@ export async function download<T>(fetcher: typeof fetch, url: string, timeoutMs:
     } catch (error) {
       if (attempt === ATTEMPTS) {
         const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error;
-        throw new Error(`${new URL(url).hostname}: ${cause instanceof Error ? cause.message : "falló"}`);
+        throw new Error(`${new URL(url).hostname}: ${describe(cause)}`);
       }
       await new Promise((resolve) => setTimeout(resolve, attempt * retryMs));
     }
   }
+}
+
+/** Cuando fallan todas las direcciones de un sitio, el mensaje viene vacío y el motivo está en cada intento. */
+function describe(cause: unknown): string {
+  if (cause instanceof AggregateError) return cause.errors.map((error) => (error instanceof Error ? error.message : "falló")).join(", ");
+  return cause instanceof Error ? cause.message : "falló";
 }

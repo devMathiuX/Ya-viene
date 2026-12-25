@@ -1,4 +1,5 @@
 import { parentPort, workerData } from "node:worker_threads";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import type { BuildResult } from "./builder.ts";
@@ -6,6 +7,9 @@ import { buildFromGtfs } from "./gtfs.ts";
 import { buildFromOpenData, downloadOpenData } from "./open-data.ts";
 import { parsePackage } from "./package.ts";
 import type { BuildRequest, BuiltPackage } from "./store.ts";
+
+/** Node corta cada intento de conexión a los 250 ms: desde lejos, y con el hilo ocupado, no alcanza para llegar a Uruguay. */
+setDefaultAutoSelectFamilyAttemptTimeout(10_000);
 
 /** Procesar el horario lleva varios segundos de CPU: va en otro hilo para no frenar las respuestas. */
 async function build(request: BuildRequest): Promise<BuildResult> {
