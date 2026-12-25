@@ -1,7 +1,7 @@
 import { Asset } from "expo-asset";
 import { File } from "expo-file-system";
 import page from "../../assets/map/map.html";
-import city from "../../assets/map/montevideo.pmtiles";
+import city from "../../assets/map/zona.pmtiles";
 
 let loaded: Promise<Uint8Array> | undefined;
 
@@ -15,7 +15,7 @@ export async function mapPage(): Promise<string> {
 }
 
 /**
- * Un pedazo del mapa guardado en la app. El archivo entero (3,4 MB) queda en memoria: abrirlo con `File.open()`
+ * Un pedazo del mapa guardado en la app. El archivo entero (7 MB) queda en memoria: abrirlo con `File.open()`
  * pide también permiso de escritura, y en un iPhone los archivos de la app son de solo lectura.
  */
 export async function readMap(offset: number, length: number): Promise<Uint8Array> {

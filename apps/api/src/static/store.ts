@@ -16,6 +16,8 @@ export interface BuildRequest {
   gtfs: Uint8Array | undefined;
   /** Paradas de la API que faltan en la capa abierta. */
   extraStops: { id: string; name: string; point: LngLat }[];
+  /** Paquete vigente, comprimido: de ahí se conservan los suburbanos si no se pueden bajar. */
+  previous?: Uint8Array | undefined;
 }
 
 export interface BuiltPackage {
@@ -73,7 +75,7 @@ export class StaticStore {
     const now = this.#o.clock.now();
     let built: BuiltPackage;
     try {
-      built = await build({ now, gtfs: undefined, extraStops: await this.#apiStops() });
+      built = await build({ now, gtfs: undefined, extraStops: await this.#apiStops(), previous: this.state?.gzip });
     } catch (error) {
       const age = this.state ? now - this.state.network.data.generatedAt : Infinity;
       if (!this.#o.client || age < STALE_MS) throw error;

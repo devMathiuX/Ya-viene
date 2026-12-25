@@ -8,7 +8,7 @@ import { scheduleOf, stopsIn, useStaticData, type StaticData } from "../../data/
 import { useStopVisits, useTrips } from "../../data/trips";
 import { groupArrivals, onlyLines, resolveBoard } from "../../lib/board";
 import type { Favorite } from "../../lib/favorites";
-import { describeEmpty, formatDistance } from "../../lib/format";
+import { describeEmpty, formatDistance, stopLabel } from "../../lib/format";
 import { nearestStops, type Point } from "../../lib/geo";
 import { mostViewed, splitTrips } from "../../lib/history";
 import { FirstDownload } from "../../ui/download";
@@ -48,7 +48,7 @@ export default function Home() {
         <>
           <Text kind="heading" accessibilityRole="header" style={styles.section}>Las paradas que más mirás</Text>
           <ScheduleHint />
-          {viewed.map(({ stopId, stopName }) => <ScheduleCard key={stopId} data={data} stopId={stopId} name={stopName} detail={`Parada ${stopId}`} now={now} />)}
+          {viewed.map(({ stopId, stopName }) => <ScheduleCard key={stopId} data={data} stopId={stopId} name={stopName} detail={stopLabel(stopId)} now={now} />)}
         </>
       ) : null}
       {data && favorites.length + viewed.length === 0 ? <FirstSteps /> : null}
@@ -76,7 +76,7 @@ function FavoriteCard({ favorite: { stopId, stopName, lines }, now }: { favorite
   const { board, loading } = useBoard(stopId, now);
   const schedule = scheduleOf(useStaticData(), stopId);
   const groups = board && groupArrivals(onlyLines(board.arrivals, lines)).slice(0, FAVORITE_ROWS);
-  const detail = lines ? `Parada ${stopId} · ${lines.length === 1 ? "línea" : "líneas"} ${lines.join(", ")}` : `Parada ${stopId}`;
+  const detail = lines ? `${stopLabel(stopId)} · ${lines.length === 1 ? "línea" : "líneas"} ${lines.join(", ")}` : stopLabel(stopId);
   return (
     <StopCard
       stopId={stopId} name={stopName} detail={detail} now={board?.now ?? now} groups={groups ?? (loading ? undefined : [])}
@@ -121,7 +121,7 @@ function NearbyStops({ data, now, hidden, point }: { data: StaticData; now: numb
     <>
       <ScheduleHint />
       {nearest.map(({ stop, meters }) => (
-        <ScheduleCard key={stop.id} data={data} stopId={stop.id} name={stop.name} detail={`Parada ${stop.id} · a ${formatDistance(meters)}`} now={now} />
+        <ScheduleCard key={stop.id} data={data} stopId={stop.id} name={stop.name} detail={`${stopLabel(stop.id)} · a ${formatDistance(meters)}`} now={now} />
       ))}
     </>
   );

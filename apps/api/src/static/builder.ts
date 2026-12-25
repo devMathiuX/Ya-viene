@@ -1,5 +1,5 @@
-import { DAY_MS, encodePolyline, localDate, dayStart, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
-import { distanceM, type LngLat } from "../arrivals/path.ts";
+import { DAY_MS, decodePolyline, encodePolyline, localDate, dayStart, type StaticPackage, type StaticVariant } from "@ya-viene/shared";
+import { distanceM, locateStops, Path, type LngLat } from "../arrivals/path.ts";
 
 /**
  * Feriados no laborables y vísperas de las fiestas. Tienen un horario especial que los datos abiertos no traen.
@@ -38,6 +38,22 @@ export class PackageBuilder {
     };
     this.#variants.push(variant);
     return variant;
+  }
+
+  stops(): StaticPackage["stops"] {
+    return this.#stopList;
+  }
+
+  /** Los recorridos agregados hasta ahora cuyas paradas se pueden ubicar sobre el trazo. */
+  *located(): Generator<{ path: Path; along: number[]; stops: { id: string; point: LngLat }[] }> {
+    for (const { shape, stops } of [...this.#variants]) {
+      const points = decodePolyline(shape);
+      if (points.length < 2) continue;
+      const path = new Path(points);
+      const list = stops.map((i) => this.#stopList[i]!).map(({ id, lng, lat }) => ({ id, point: [lng, lat] as const }));
+      const along = locateStops(path, list.map(({ point }) => point));
+      if (along) yield { path, along, stops: list };
+    }
   }
 
   /** `times`: segundos desde la medianoche del día de servicio, uno por parada consecutiva desde `first`. */

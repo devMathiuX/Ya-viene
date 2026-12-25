@@ -1,4 +1,4 @@
-import { decodePolyline } from "@ya-viene/shared";
+import { decodePolyline, isSuburban } from "@ya-viene/shared";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -7,9 +7,9 @@ import { useConnection, type Connection } from "../../data/connection";
 import { useLocation } from "../../data/location";
 import { searchIndexOf, stopsIn, useStaticData, type StaticData } from "../../data/static";
 import { useVehicles } from "../../data/vehicles";
-import { featuresOf, splitDestination } from "../../lib/format";
+import { featuresOf, splitDestination, stopLabel } from "../../lib/format";
 import type { MapState } from "../../lib/map-messages";
-import { directionThrough, isInCity, toPairs } from "../../lib/map-view";
+import { directionThrough, isInArea, toPairs } from "../../lib/map-view";
 import { search } from "../../lib/search";
 import { directionsOf, findStop, linesAt, shapeOf, stopsOf } from "../../lib/static-db";
 import { describeAge, type LiveBuses } from "../../lib/vehicles";
@@ -63,10 +63,10 @@ function LineMap({ data }: { data: StaticData }) {
 
   const touched = tapped?.asked === asked ? tapped : undefined;
   const lookingForMe = here?.asked === asked ? here : undefined;
-  const outside = lookingForMe !== undefined && location.point !== undefined && !isInCity(location.point);
+  const outside = lookingForMe !== undefined && location.point !== undefined && !isInArea(location.point);
   /** Por qué no se puede mostrar dónde está. Tocar algo en el mapa la reemplaza. */
   const problem = !lookingForMe || touched ? undefined
-    : outside ? "Estás fuera de la zona del mapa, que llega hasta los límites de Montevideo."
+    : outside ? "Estás fuera de la zona del mapa, que llega a Montevideo, Canelones y el sur de San José."
     : location.status === "off" ? "No pudimos obtener tu ubicación. Revisá que esté encendida."
     : undefined;
   const bus = live?.buses.find(({ id }) => id === touched?.busId);
@@ -142,7 +142,7 @@ function LineMap({ data }: { data: StaticData }) {
                 <>
                   <View>
                     <Text kind="strong">{stop.name}</Text>
-                    <Text kind="small" muted>Parada {stop.id}</Text>
+                    <Text kind="small" muted>{stopLabel(stop.id)}</Text>
                   </View>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.stripContent}>
                     {linesAt(data.db, stop.id).map((each) => (
@@ -151,7 +151,8 @@ function LineMap({ data }: { data: StaticData }) {
                   </ScrollView>
                   <Button label="Ver cuándo viene" onPress={() => router.push({ pathname: "/stop/[id]", params: { id: stop.id, ...(line && route?.stopIds.includes(stop.id) ? { line } : {}) } })} />
                 </>
-              ) : line ? <LineStatus live={live} connection={connection} />
+              ) : line && variantId !== undefined && isSuburban(variantId) ? <Text muted>Las líneas suburbanas no informan dónde está cada ómnibus. Tocá una parada para ver los horarios.</Text>
+                : line ? <LineStatus live={live} connection={connection} />
                 : <Text muted>Elegí una línea para ver sus ómnibus, o acercá el mapa y tocá una parada.</Text>}
             </View>
           </Card>

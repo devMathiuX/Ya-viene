@@ -1,6 +1,6 @@
 import { Asset } from "expo-asset";
 import page from "../../assets/map/map.html";
-import city from "../../assets/map/montevideo.pmtiles";
+import city from "../../assets/map/zona.pmtiles";
 
 let loaded: Promise<Uint8Array> | undefined;
 

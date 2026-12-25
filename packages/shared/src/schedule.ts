@@ -16,10 +16,27 @@ export interface StaticPackage {
    * teórico es una aproximación y hay que avisarlo.
    */
   special: Record<string, [from: number, to: number]>;
+  /** Servicios suburbanos que cada fecha corren con un horario que no es seguro: un feriado, o uno que ya venció. */
+  approximate?: Record<string, number[]>;
+  /** Último día (AAAAMMDD) que cubre el horario suburbano publicado. Falta si no hay suburbanos. */
+  suburbanUntil?: string;
+}
+
+/** Las paradas y los recorridos suburbanos son del Ministerio de Transporte: llevan esta letra para no chocar con los números del STM. */
+export const SUBURBAN_PREFIX = "m";
+
+/** Sirve para el `id` de una parada o de un recorrido. Las líneas suburbanas no informan dónde está cada ómnibus. */
+export function isSuburban(id: string): boolean {
+  return id.startsWith(SUBURBAN_PREFIX);
+}
+
+/** ¿Es aproximado el horario suburbano de ese día? */
+export function hasApproximateSuburban(data: Pick<StaticPackage, "approximate">, at: number): boolean {
+  return Boolean(data.approximate?.[localDate(at)]?.length);
 }
 
 export interface StaticVariant {
-  /** `lineVariantId` de la API, igual al `shape_id` del GTFS. */
+  /** `lineVariantId` de la API, igual al `shape_id` del GTFS. En los suburbanos, `m` y la variante del Ministerio. */
   id: string;
   line: string;
   destination: string;
@@ -66,12 +83,13 @@ export function scheduledPasses(data: StaticPackage, variant: StaticVariant, sto
   return found.sort((a, b) => a.at - b.at);
 }
 
-/** `estimated`: ese día rige un horario especial que no se conoce, y el viaje es lo más parecido que hay. */
+/** `estimated`: ese día rige un horario que no se conoce, y el viaje es lo más parecido que hay. */
 export type TripStatus = "no" | "estimated" | "scheduled";
 
 /** ¿Corre ese día un viaje de ese servicio que sale a los `start` segundos? */
-export function tripStatus(data: Pick<StaticPackage, "days" | "special">, date: string, service: number, start: number): TripStatus {
+export function tripStatus(data: Pick<StaticPackage, "days" | "special" | "approximate">, date: string, service: number, start: number): TripStatus {
   if (!data.days[date]?.includes(service)) return "no";
+  if (data.approximate?.[date]?.includes(service)) return "estimated";
   const [from, to] = data.special[date] ?? [0, 0];
   return start >= from && start < to ? "estimated" : "scheduled";
 }

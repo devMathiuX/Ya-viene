@@ -4,6 +4,7 @@ import { gzipSync } from "node:zlib";
 import type { BuildResult } from "./builder.ts";
 import { buildFromGtfs } from "./gtfs.ts";
 import { buildFromOpenData, downloadOpenData } from "./open-data.ts";
+import { parsePackage } from "./package.ts";
 import type { BuildRequest, BuiltPackage } from "./store.ts";
 
 /** Procesar el horario lleva varios segundos de CPU: va en otro hilo para no frenar las respuestas. */
@@ -12,7 +13,7 @@ async function build(request: BuildRequest): Promise<BuildResult> {
   const source = await downloadOpenData(request.now);
   const known = new Set(source.stops.map((stop) => stop.id));
   source.stops.push(...request.extraStops.filter((stop) => !known.has(stop.id)));
-  return buildFromOpenData(source, request.now);
+  return buildFromOpenData(source, request.now, request.previous && parsePackage(request.previous));
 }
 
 const { data, warnings } = await build(workerData as BuildRequest);

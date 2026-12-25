@@ -32,6 +32,21 @@ export class Path {
     return this.#along.at(-1)!;
   }
 
+  /** Punto que está a `along` metros del inicio. */
+  pointAt(along: number): LngLat {
+    let i = 1;
+    while (i < this.points.length - 1 && this.#along[i]! < along) i++;
+    const [a, b] = [this.points[i - 1]!, this.points[i]!];
+    const length = this.#along[i]! - this.#along[i - 1]!;
+    const t = length === 0 ? 0 : Math.min(1, Math.max(0, (along - this.#along[i - 1]!) / length));
+    return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+  }
+
+  /** La parte del recorrido entre dos distancias. */
+  slice(from: number, to: number): LngLat[] {
+    return [this.pointAt(from), ...this.points.filter((_, i) => this.#along[i]! > from && this.#along[i]! < to), this.pointAt(to)];
+  }
+
   /**
    * Todas las pasadas del recorrido a menos de `maxOffset` del punto, en orden.
    * Un recorrido puede pasar dos veces por la misma calle, por eso no alcanza con la más cercana.
@@ -54,6 +69,16 @@ export class Path {
       }
     }
     if (current) found.push(current);
+    return found;
+  }
+
+  /** Como `passes`, pero con el punto más cercano de cada tramo: sirve cuando el recorrido da vueltas cerca de una parada. */
+  hits(point: LngLat, maxOffset: number): Projection[] {
+    const found: Projection[] = [];
+    for (let i = 0; i < this.points.length - 1; i++) {
+      const hit = this.#onSegment(point, i);
+      if (hit.offset <= maxOffset) found.push(hit);
+    }
     return found;
   }
 

@@ -28,7 +28,9 @@ export class Feed {
   readonly hasCalendarDates: boolean;
   readonly validity: { start: string; end: string };
   readonly routes = new Map<string, string>();
-  readonly stops = new Map<string, { name: string; point: LngLat }>();
+  /** Nombre largo de cada ruta. */
+  readonly routeNames = new Map<string, string>();
+  readonly stops = new Map<string, { name: string; description: string; point: LngLat }>();
   readonly trips = new Map<string, Trip>();
   readonly #zip: ZipReader;
 
@@ -61,9 +63,10 @@ export class Feed {
 
     for (const get of records(this.#required("routes.txt"))) {
       this.routes.set(get("route_id"), get("route_short_name") || get("route_long_name"));
+      this.routeNames.set(get("route_id"), get("route_long_name"));
     }
     for (const get of records(this.#required("stops.txt"))) {
-      this.stops.set(get("stop_id"), { name: get("stop_name"), point: [Number(get("stop_lon")), Number(get("stop_lat"))] });
+      this.stops.set(get("stop_id"), { name: get("stop_name"), description: get("stop_desc"), point: [Number(get("stop_lon")), Number(get("stop_lat"))] });
     }
     for (const get of records(this.#required("trips.txt"))) {
       const id = get("trip_id");

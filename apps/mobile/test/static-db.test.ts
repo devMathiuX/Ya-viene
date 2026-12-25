@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scheduledPasses } from "@ya-viene/shared";
-import { allLines, allStops, directionsOf, findStop, importPackage, isCurrent, linesAt, stopSchedule, stopsOf } from "../src/lib/static-db.ts";
+import { allLines, allStops, calendarOf, directionsOf, findStop, importPackage, isCurrent, linesAt, stopSchedule, stopsOf } from "../src/lib/static-db.ts";
+import { resolveBoard } from "../src/lib/board.ts";
 import { loadedDb, memoryDb, PACKAGE, at } from "./helpers.ts";
 
 test("guarda el paquete y lo devuelve igual", async () => {
@@ -47,4 +48,12 @@ test("una base guardada con otro formato no se usa", async () => {
   await old.execAsync("CREATE TABLE meta (days TEXT)");
   assert.equal(isCurrent(old), false);
   assert.equal(isCurrent(memoryDb()), false);
+});
+
+test("guarda qué días es aproximado el horario suburbano, y avisa solo si se ve uno", async () => {
+  const suburban = { id: "m5035", line: "4D", destination: "Las Piedras", stops: [1, 2], shape: "", trips: [1000, 18 * 3600, 0, 1] };
+  const db = await loadedDb({ ...PACKAGE, variants: [...PACKAGE.variants, suburban], days: { "20261228": [0, 1000] }, approximate: { "20261228": [1000] } });
+  assert.deepEqual(calendarOf(db).approximate, { "20261228": [1000] });
+  const board = (stop: string) => resolveBoard(undefined, stopSchedule(db, stop), at("17:30"))!;
+  assert.deepEqual([board("103").suburbanApproximate, board("3991").suburbanApproximate], [true, false]);
 });

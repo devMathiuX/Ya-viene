@@ -1,6 +1,6 @@
 name: Horarios
 
-# Arma los horarios con los datos abiertos de la Intendencia y los deja en la rama `horarios`. El servidor los toma de ahí.
+# Arma los horarios con los datos abiertos de la Intendencia y del Ministerio de Transporte, y los deja en la rama `horarios`. El servidor los toma de ahí.
 on:
   schedule:
     # 04:30 en Uruguay.
@@ -37,6 +37,9 @@ jobs:
 
           Fuente: Intendencia de Montevideo, «Horarios de ómnibus urbanos, por parada», con la Licencia de Datos Abiertos – Uruguay. Fueron modificados: se combinaron con las paradas y los recorridos y se cambió su formato.
           https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm
+
+          Líneas suburbanas: Ministerio de Transporte y Obras Públicas, con la Licencia de DAG de Uruguay. También fueron modificados.
+          https://catalogodatos.gub.uy/dataset/ministerio-de-transporte-y-obras-publicas-horarios-de-omnibus-en-lineas-interdepartamentales
           FIN
           # Un solo commit, para que el repositorio no crezca todos los días.
           git init -q -b horarios

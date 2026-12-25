@@ -2,7 +2,7 @@
 
 <h1 align="center">Ya Viene</h1>
 
-<p align="center">Cuántos minutos faltan para tu ómnibus en Montevideo.<br>Para Android y iPhone. Gratis, sin anuncios y sin registro.</p>
+<p align="center">Cuántos minutos faltan para tu ómnibus en Montevideo, y los horarios de los suburbanos de Canelones.<br>Para Android y iPhone. Gratis, sin anuncios y sin registro.</p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="sitio/img/inicio-oscuro.webp"><img src="sitio/img/inicio-claro.webp" alt="Pantalla de inicio, con el buscador, tus viajes, tus lugares y tus paradas favoritas" width="270"></picture>
@@ -12,7 +12,7 @@
 
 <p align="center"><sub>Capturas con ómnibus simulados.</sub></p>
 
-**No es una app oficial.** No tiene relación con la Intendencia de Montevideo ni con el STM.
+**No es una app oficial.** No tiene relación con la Intendencia de Montevideo ni con el STM, ni con el Ministerio de Transporte.
 
 ## Qué podés hacer
 
@@ -53,7 +53,7 @@ Los pasos están en la [guía de instalación](docs/instalar.md).
 
 **¿Por qué dice «Horario» y no «En vivo»?** Porque no hay una posición reciente de ese ómnibus. En las paradas cercanas de la pantalla de inicio es siempre así: tocá una para verla en vivo.
 
-**¿Funciona fuera de Montevideo?** No, solo tiene los ómnibus urbanos de Montevideo.
+**¿Funciona fuera de Montevideo?** También tiene las líneas suburbanas que unen Montevideo con Canelones y el sur de San José, pero solo con horarios: no hay datos en vivo de esos ómnibus. En la mayoría de sus paradas la hora es una estimación nuestra. No están las líneas locales de cada ciudad.
 
 **¿Se actualiza sola?** No. Hay que bajar la versión nueva e instalarla encima. Los favoritos se conservan.
 
@@ -62,7 +62,8 @@ Los pasos están en la [guía de instalación](docs/instalar.md).
 ## De dónde salen los datos
 
 - **Ómnibus y horarios:** Intendencia de Montevideo, con la API de Transporte Público y el conjunto de datos [«Horarios de ómnibus urbanos, por parada»](https://ckan.montevideo.gub.uy/dataset/horarios-de-omnibus-urbanos-por-parada-stm), bajo la Licencia de Datos Abiertos – Uruguay. No los mostramos tal cual: los combinamos y calculamos con ellos los minutos que faltan.
-- **Direcciones y cruces:** Intendencia de Montevideo, [«Direcciones oficiales de Montevideo»](https://ckan.montevideo.gub.uy/dataset/direcciones-oficiales-de-montevideo) y su servidor de mapas, con la misma licencia. Fueron modificados.
-- **Mapa y lugares conocidos:** [© OpenStreetMap y sus colaboradores](https://www.openstreetmap.org/copyright), con licencia ODbL. El recorte de Montevideo sale de Protomaps.
+- **Suburbanos:** Ministerio de Transporte y Obras Públicas, [«Horarios de ómnibus en líneas interdepartamentales»](https://catalogodatos.gub.uy/dataset/ministerio-de-transporte-y-obras-publicas-horarios-de-omnibus-en-lineas-interdepartamentales) y [«Recorridos ómnibus suburbanos»](https://catalogodatos.gub.uy/dataset/ministerio-de-transporte-y-obras-publicas-recorridos-omnibus-suburbanos), con la Licencia de DAG de Uruguay. Fueron modificados: estimamos las horas que faltan y unimos las paradas que también son del STM.
+- **Direcciones y cruces:** Intendencia de Montevideo, [«Direcciones oficiales de Montevideo»](https://ckan.montevideo.gub.uy/dataset/direcciones-oficiales-de-montevideo) y su servidor de mapas, con la misma licencia. Fuera de Montevideo, la Infraestructura de Datos Espaciales (IDEuy): [direcciones](https://catalogodatos.gub.uy/dataset/ide-direcciones-geograficas-del-uruguay) y [calles](https://catalogodatos.gub.uy/dataset/ide-ejes-vias-circulacion). Fueron modificados.
+- **Mapa y lugares conocidos:** [© OpenStreetMap y sus colaboradores](https://www.openstreetmap.org/copyright), con licencia ODbL. El recorte de la zona sale de Protomaps.
 
 <sub>¿Programás? El código se explica en [docs/desarrollo.md](docs/desarrollo.md).</sub>

@@ -1,4 +1,4 @@
-import { hasSpecialSchedule, tripStatus } from "@ya-viene/shared";
+import { hasApproximateSuburban, hasSpecialSchedule, isSuburban, tripStatus } from "@ya-viene/shared";
 import { useEffect, useState } from "react";
 import type { Point } from "../lib/geo";
 import { buildNetwork, plan, type Journey, type Network } from "../lib/planner";
@@ -36,7 +36,9 @@ export function usePlan(data: StaticData, from: Point, to: Point, departAt: numb
       // En un teléfono lento tarda cerca de un segundo: primero se dibuja la espera.
       await new Promise((resolve) => setTimeout(resolve, 50));
       const calendar = calendarOf(data.db);
-      return { network, journeys: current ? plan(network, from, to, departAt, (date, service, start) => tripStatus(calendar, date, service, start) !== "no") : [], estimated: hasSpecialSchedule(calendar, departAt) };
+      const journeys = current ? plan(network, from, to, departAt, (date, service, start) => tripStatus(calendar, date, service, start) !== "no") : [];
+      const suburban = journeys.some(({ legs }) => legs.some((leg) => leg.kind === "ride" && isSuburban(network.variants[leg.variant]!.id)));
+      return { network, journeys, estimated: hasSpecialSchedule(calendar, departAt) || (suburban && hasApproximateSuburban(calendar, departAt)) };
     };
     calculate().then((plan) => current && setResult({ key, plan }), () => current && setResult({ key }));
     return () => {

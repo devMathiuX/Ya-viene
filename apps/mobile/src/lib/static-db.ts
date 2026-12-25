@@ -43,7 +43,7 @@ export interface Direction {
 export async function importPackage(db: Db, json: string): Promise<void> {
   await db.execAsync(`
     CREATE TABLE raw (json TEXT NOT NULL);
-    CREATE TABLE meta (format INTEGER NOT NULL, days TEXT NOT NULL, special TEXT NOT NULL, generatedAt INTEGER NOT NULL);
+    CREATE TABLE meta (format INTEGER NOT NULL, days TEXT NOT NULL, special TEXT NOT NULL, generatedAt INTEGER NOT NULL, approximate TEXT NOT NULL);
     CREATE TABLE stops (idx INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, name TEXT NOT NULL, lng REAL NOT NULL, lat REAL NOT NULL);
     CREATE TABLE variants (idx INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, line TEXT NOT NULL, destination TEXT NOT NULL, shape TEXT NOT NULL, trips TEXT NOT NULL);
     CREATE TABLE calls (stop INTEGER NOT NULL, variant INTEGER NOT NULL, position INTEGER NOT NULL, PRIMARY KEY (stop, variant, position)) WITHOUT ROWID;
@@ -54,7 +54,7 @@ export async function importPackage(db: Db, json: string): Promise<void> {
   if (head?.format !== FORMAT) throw new Error("Formato de horarios desconocido");
   await db.execAsync(`
     BEGIN;
-    INSERT INTO meta SELECT json_extract(json, '$.format'), json_extract(json, '$.days'), json_extract(json, '$.special'), json_extract(json, '$.generatedAt') FROM raw;
+    INSERT INTO meta SELECT json_extract(json, '$.format'), json_extract(json, '$.days'), json_extract(json, '$.special'), json_extract(json, '$.generatedAt'), COALESCE(json_extract(json, '$.approximate'), '{}') FROM raw;
     INSERT INTO stops SELECT key, json_extract(value, '$.id'), json_extract(value, '$.name'), json_extract(value, '$.lng'), json_extract(value, '$.lat')
       FROM raw, json_each(raw.json, '$.stops');
     INSERT INTO variants SELECT key, json_extract(value, '$.id'), json_extract(value, '$.line'), json_extract(value, '$.destination'), json_extract(value, '$.shape'), json_extract(value, '$.trips')
@@ -72,7 +72,7 @@ export async function importPackage(db: Db, json: string): Promise<void> {
 /** Una base guardada por otra versión de la app puede tener otro formato, o ni siquiera la columna. */
 export function isCurrent(db: Db): boolean {
   try {
-    return db.getAllSync<{ format: number }>("SELECT format FROM meta", [])[0]?.format === FORMAT;
+    return db.getAllSync<{ format: number }>("SELECT format, approximate FROM meta", [])[0]?.format === FORMAT;
   } catch {
     return false;
   }
@@ -123,7 +123,7 @@ export function shapeOf(db: Db, variantId: string): string {
 }
 
 export function stopSchedule(db: Db, stopId: string): StopSchedule | undefined {
-  const [meta] = db.getAllSync<{ days: string; special: string; generatedAt: number }>("SELECT * FROM meta", []);
+  const [meta] = db.getAllSync<{ days: string; special: string; approximate: string; generatedAt: number }>("SELECT * FROM meta", []);
   if (!meta || !findStop(db, stopId)) return undefined;
   const calls = db.getAllSync<{ id: string; line: string; destination: string; trips: string; position: number }>(
     `SELECT v.id, v.line, v.destination, v.trips, c.position FROM stops s
@@ -142,6 +142,7 @@ export function stopSchedule(db: Db, stopId: string): StopSchedule | undefined {
     data: {
       format: FORMAT, source: "open-data", generatedAt: meta.generatedAt, stops: [], variants: [], profiles,
       days: JSON.parse(meta.days) as StaticPackage["days"], special: JSON.parse(meta.special) as StaticPackage["special"],
+      approximate: JSON.parse(meta.approximate) as Record<string, number[]>,
     },
   };
 }
@@ -157,9 +158,9 @@ export async function plannerData(db: Db): Promise<PlannerData> {
 }
 
 /** Qué servicios corren cada día. */
-export function calendarOf(db: Db): Pick<StaticPackage, "days" | "special"> {
-  const [meta] = db.getAllSync<{ days: string; special: string }>("SELECT days, special FROM meta", []);
-  return { days: JSON.parse(meta?.days ?? "{}") as StaticPackage["days"], special: JSON.parse(meta?.special ?? "{}") as StaticPackage["special"] };
+export function calendarOf(db: Db): Pick<StaticPackage, "days" | "special" | "approximate"> {
+  const [meta] = db.getAllSync<{ days: string; special: string; approximate: string }>("SELECT days, special, approximate FROM meta", []);
+  return { days: JSON.parse(meta?.days ?? "{}") as StaticPackage["days"], special: JSON.parse(meta?.special ?? "{}") as StaticPackage["special"], approximate: JSON.parse(meta?.approximate ?? "{}") as Record<string, number[]> };
 }
 
 /** Primero las numéricas, en orden de número; después las que empiezan con letra. */

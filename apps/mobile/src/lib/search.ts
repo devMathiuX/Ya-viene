@@ -1,3 +1,4 @@
+import { isSuburban } from "@ya-viene/shared";
 import type { Stop } from "./static-db.ts";
 
 export interface SearchIndex {
@@ -39,13 +40,13 @@ export function search(index: SearchIndex, text: string): SearchResults {
     .sort((a, b) => a.length - b.length).slice(0, MAX_LINES);
   const scored: { stop: Stop; score: number }[] = [];
   for (const { stop, words: known } of index.stops) {
-    if (wanted.length === 1 && stop.id.startsWith(code)) scored.push({ stop, score: stop.id === code ? 0 : 2 + stop.id.length });
+    if (wanted.length === 1 && !isSuburban(stop.id) && stop.id.startsWith(code)) scored.push({ stop, score: stop.id === code ? 0 : 2 + stop.id.length });
     else if (wanted.every((word) => known.some((other) => other.startsWith(word)))) {
       // Primero los nombres donde lo buscado aparece como palabra completa.
       scored.push({ stop, score: 1 + (wanted.every((word) => known.includes(word)) ? 0 : 0.5) });
     }
   }
-  scored.sort((a, b) => a.score - b.score || compare(a.stop.name, b.stop.name) || Number(a.stop.id) - Number(b.stop.id));
+  scored.sort((a, b) => a.score - b.score || compare(a.stop.name, b.stop.name) || compare(a.stop.id, b.stop.id));
   return { lines, stops: scored.slice(0, MAX_STOPS).map(({ stop }) => stop) };
 }
 

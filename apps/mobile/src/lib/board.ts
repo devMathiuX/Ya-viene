@@ -1,4 +1,4 @@
-import { DAY_MS, dayStart, hasSpecialSchedule, localDate, scheduledPasses, type Arrival, type StopArrivals } from "@ya-viene/shared";
+import { DAY_MS, dayStart, hasApproximateSuburban, hasSpecialSchedule, isSuburban, localDate, scheduledPasses, type Arrival, type StopArrivals } from "@ya-viene/shared";
 import type { StopSchedule } from "./static-db.ts";
 
 /** Igual que el servidor: hasta 3 por línea y destino, en 3 horas. */
@@ -26,6 +26,8 @@ export interface Board {
   /** Hora de los datos del servidor: la de las posiciones, si las hay. */
   updatedAt: number | undefined;
   special: boolean;
+  /** Se muestran suburbanos y su horario de hoy es aproximado. */
+  suburbanApproximate: boolean;
   /** El servidor respondió, pero no tiene posiciones al día. */
   withoutLive: boolean;
   simulated: boolean;
@@ -44,11 +46,16 @@ export function resolveBoard(received: Received | undefined, schedule: StopSched
     return {
       source: "server", now, updatedAt: response.live === "ok" && response.updatedAt !== null ? response.updatedAt : response.generatedAt,
       arrivals: response.arrivals.filter((arrival) => arrival.arrivalAt > now - 30_000),
-      special: response.notice === "special_schedule", withoutLive: response.live !== "ok", simulated: response.simulated === true,
+      special: response.notice === "special_schedule", suburbanApproximate: response.notice === "suburban_approximate", withoutLive: response.live !== "ok", simulated: response.simulated === true,
     };
   }
   if (!schedule) return undefined;
-  return { source: "phone", now, updatedAt: undefined, arrivals: scheduledArrivals(schedule, now), special: hasSpecialSchedule(schedule.data, now), withoutLive: true, simulated: false };
+  const arrivals = scheduledArrivals(schedule, now);
+  const special = hasSpecialSchedule(schedule.data, now);
+  return {
+    source: "phone", now, updatedAt: undefined, arrivals, special, withoutLive: true, simulated: false,
+    suburbanApproximate: !special && hasApproximateSuburban(schedule.data, now) && arrivals.some(({ variantId }) => isSuburban(variantId)),
+  };
 }
 
 export function scheduledArrivals({ data, calls }: StopSchedule, now: number): Arrival[] {

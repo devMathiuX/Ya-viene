@@ -1,4 +1,4 @@
-import { hasSpecialSchedule, scheduledPasses, type Arrival, type BusFeature, type LineVehicles, type LiveStatus, type StopArrivals } from "@ya-viene/shared";
+import { hasApproximateSuburban, hasSpecialSchedule, isSuburban, scheduledPasses, type Arrival, type BusFeature, type LineVehicles, type LiveStatus, type Notice, type StopArrivals } from "@ya-viene/shared";
 import { MAX_POSITION_AGE_MS } from "../arrivals/estimate.ts";
 import type { Network } from "../static/network.ts";
 import { busEta, hasPassed, type Fleet, type Tracked } from "./fleet.ts";
@@ -50,7 +50,7 @@ export function stopArrivals(network: Network, fleet: Fleet, stopId: string, now
     generatedAt: now,
     updatedAt: fleet.updatedAt,
     live: liveStatus(fleet, now),
-    ...(hasSpecialSchedule(network.data, now) ? { notice: "special_schedule" as const } : {}),
+    ...noticeFor(network, arrivals, now),
     arrivals: arrivals.filter(({ line, destination }) => {
       const key = `${line}/${destination}`;
       const count = (counts.get(key) ?? 0) + 1;
@@ -58,6 +58,11 @@ export function stopArrivals(network: Network, fleet: Fleet, stopId: string, now
       return count <= PER_DESTINATION;
     }),
   };
+}
+
+function noticeFor({ data }: Network, arrivals: Arrival[], now: number): { notice?: Notice } {
+  if (hasSpecialSchedule(data, now)) return { notice: "special_schedule" };
+  return hasApproximateSuburban(data, now) && arrivals.some(({ variantId }) => isSuburban(variantId)) ? { notice: "suburban_approximate" } : {};
 }
 
 function features(bus: Tracked): { features?: BusFeature[] } {

@@ -3,10 +3,10 @@ import { directionsOf, stopsOf } from "./static-db.ts";
 import type { Point } from "./geo.ts";
 
 /** Hasta dónde llega el mapa guardado en la app. */
-const CITY = { west: -56.47, south: -34.95, east: -55.98, north: -34.69 };
+const AREA = { west: -56.68, south: -34.95, east: -55.36, north: -34.22 };
 
-export function isInCity({ lng, lat }: Point): boolean {
-  return lng > CITY.west && lng < CITY.east && lat > CITY.south && lat < CITY.north;
+export function isInArea({ lng, lat }: Point): boolean {
+  return lng > AREA.west && lng < AREA.east && lat > AREA.south && lat < AREA.north;
 }
 
 /** El destino con más viajes entre los que pasan por la parada: elegir una línea desde ahí no tiene que mostrar el sentido contrario. */
