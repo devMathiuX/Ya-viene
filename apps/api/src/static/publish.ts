@@ -2,6 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { assertComplete, parsePackage } from "./package.ts";
 import { NO_SPECIAL } from "./open-data.ts";
+import { NO_SUBURBAN } from "./suburban.ts";
 import { runWorker } from "./store.ts";
 
 /** En diciembre de 2026 eran 37.700. Con menos de dos tercios, algo falló en la fuente. */
@@ -18,6 +19,8 @@ for (let attempt = 1; ; attempt++) {
     const built = await runWorker({ now: Date.now(), gtfs: undefined, extraStops: [], previous: published });
     assertComplete(parsePackage(built.gzip), USUAL_TRIPS);
     if (built.warnings.some((warning) => warning.startsWith(NO_SPECIAL)) && (attempt < 4 || isRecent(published))) throw new Error(built.warnings.join(", "));
+    // En el último intento se publica igual, con los suburbanos anteriores.
+    if (attempt < 4 && built.warnings.some((warning) => warning.startsWith(NO_SUBURBAN))) throw new Error(built.warnings.join(", "));
     writeFileSync(file, built.gzip);
     console.log(`Horarios ${built.version}, ${built.gzip.length} bytes. ${built.warnings.join(", ")}`);
     break;
